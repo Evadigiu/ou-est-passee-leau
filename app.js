@@ -1,6 +1,42 @@
 /* Branchement à la base Supabase (même projet que le Sanctuaire des brumes, tables wa_*) */
-var SUPABASE_URL = "https://xvbrumwgarkynwjzljzt.supabase.co";
-var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh2YnJ1bXdnYXJreW53anpsanp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc4OTg4ODUsImV4cCI6MjEwMzQ3NDg4NX0.yYecURzJDr1qTsDWwFtm0LMs16KKIe398Aiytp-fe6k";
+var SUPABASE_URL = ""; /* vide = mode démo (données dans ce navigateur) */
+var SUPABASE_ANON_KEY = "";
+
+/* ---------- mode démo : même logique que la base, stockée dans ce navigateur ----------
+   Ouvrez l'écran, un téléphone et la régie dans plusieurs onglets du même navigateur : ils se synchronisent. */
+var DEMO = !SUPABASE_URL;
+var DEMO_PIN = '1612';
+function demoCharger() {
+  var d; try { d = JSON.parse(localStorage.getItem('wa_demo')); } catch (e) {}
+  if (!d) { d = { g: { phase: 'accueil', round: 0, roundEnd: 0, pausedLeft: null, script: 'brief', ligne: -1, v: 0 }, equipes: [] };
+    for (var i = 1; i <= 7; i++) d.equipes.push({ id: i, nom: '', joueurs: [], inscrite: false, res: {}, fin: null, ajust: 0 }); }
+  return d;
+}
+function demoSauver(d) { try { localStorage.setItem('wa_demo', JSON.stringify(d)); } catch (e) {} }
+function demoEtat(d) { return JSON.parse(JSON.stringify({ now: Date.now(), g: d.g, equipes: d.equipes })); }
+var DEMO_API = {
+  wa_etat: function (d) { return d; },
+  wa_inscrire: function (d, a) { var t = d.equipes[a.p_id - 1]; t.nom = String(a.p_nom || '').slice(0, 40); t.joueurs = a.p_joueurs.filter(function (j) { return j.n; }); t.inscrite = true; return d; },
+  wa_resultat: function (d, a) { var t = d.equipes[a.p_id - 1], o = t.res[a.p_table]; if (!o || a.p_gouttes > o.gouttes) t.res[a.p_table] = { gouttes: a.p_gouttes, score: a.p_score, max: a.p_max, par: 'equipe' }; return d; },
+  wa_finale: function (d, a) { var t = d.equipes[a.p_id - 1]; if (!t.fin) t.fin = { rep: a.p_rep, justes: a.p_justes }; return d; },
+  wa_pin: function (d, a) { return a.p_pin === DEMO_PIN; },
+  wa_staff: function (d, a) {
+    if (a.p_pin !== DEMO_PIN) throw new Error('Code animateur incorrect');
+    var g = d.g, x = a.p_a || {}, now = Date.now();
+    switch (a.p_action) {
+      case 'phase': g.phase = x.phase; if (x.script) { g.script = x.script; g.ligne = -1; } break;
+      case 'manche': g.round = x.round; g.roundEnd = now + 900000; g.pausedLeft = null; g.phase = 'jeu'; break;
+      case 'temps': if (g.pausedLeft != null) g.pausedLeft = Math.max(0, g.pausedLeft + x.ms); else g.roundEnd = Math.max(now, g.roundEnd) + x.ms; break;
+      case 'pause': if (g.pausedLeft == null) g.pausedLeft = Math.max(0, g.roundEnd - now); break;
+      case 'reprise': if (g.pausedLeft != null) { g.roundEnd = now + g.pausedLeft; g.pausedLeft = null; } break;
+      case 'ligne': g.ligne = x.ligne; if (x.script) g.script = x.script; break;
+      case 'resultat': d.equipes[x.equipe - 1].res[x.table] = { gouttes: x.gouttes, score: x.score, max: x.max, par: 'anim' }; break;
+      case 'ajuster': d.equipes[x.equipe - 1].ajust += x.delta; break;
+      case 'reset': localStorage.removeItem('wa_demo'); return demoCharger();
+    }
+    g.v++; return d;
+  }
+};
 var PARAMS = Object.fromEntries(new URLSearchParams(location.search));
 var URL_APP = location.origin + location.pathname;
 (function () {
@@ -9,6 +45,7 @@ var E = C.epreuves, NB = 7;
 var VUE = PARAMS.v || 'equipe';
 var S = null, OFFSET = 0, SIG = '';
 var $app = document.getElementById('app');
+if (DEMO) { var bd = document.createElement('div'); bd.textContent = 'Démo (ce navigateur seulement) · code animateur 1612'; document.body.style.paddingTop = '20px'; bd.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:20;background:#ee3f81;color:#fff;font:700 11px Mulish,sans-serif;letter-spacing:1px;text-align:center;padding:4px'; document.body.appendChild(bd); }
 document.getElementById('fond').style.backgroundImage = 'url(' + IMG.fond + ')';
 
 /* ============================== outils ============================== */
@@ -23,6 +60,11 @@ var RPC = {
 };
 function api(fn) {
   var c = RPC[fn].apply(null, [].slice.call(arguments, 1));
+  if (DEMO) return new Promise(function (ok, ko) {
+    setTimeout(function () {
+      try { var d = demoCharger(), r = DEMO_API[c[0]](d, c[1]); if (typeof r === 'boolean') return ok(r); demoSauver(r); ok(demoEtat(r)); } catch (e) { ko(e); }
+    }, 120);
+  });
   return fetch(SUPABASE_URL + '/rest/v1/rpc/' + c[0], {
     method: 'POST', cache: 'no-store',
     headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY },
