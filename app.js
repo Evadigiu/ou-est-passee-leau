@@ -38,7 +38,8 @@ var DEMO_API = {
   }
 };
 var PARAMS = Object.fromEntries(new URLSearchParams(location.search));
-var URL_APP = location.origin + location.pathname;
+/* Adresse officielle du jeu : utilisée dans tous les QR codes, où que la page soit ouverte */
+var URL_APP = "https://jeu.pomelolab.fr/";
 (function () {
 'use strict';
 var E = C.epreuves, NB = 7;
