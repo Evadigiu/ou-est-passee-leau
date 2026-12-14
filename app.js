@@ -581,7 +581,7 @@ function vueEcran() {
     var g = S.g, h = '<div class="ecran"><div class="haut"><div class="client">' + esc(C.evenement.client) + '<span>Team building · ' + esc(C.evenement.date) + '</span></div><img src="' + IMG.logo + '"></div>';
     var ph = g.phase;
     if (ph === 'accueil') {
-      h += '<div class="e-accueil"><div class="zone-lac" data-m="baisse">' + lacSvg('lac-baisse') + '</div><div><div class="e-titre">' + esc(C.evenement.titreFr) + '</div><div class="e-titre-en">' + esc(C.evenement.titreEn) + '</div>' +
+      h += '<div class="e-accueil"><div class="zone-lac" data-m="baisse">' + lacSvg('lac-baisse') + '</div><div class="carte" style="padding:2.4em 2.6em"><div class="e-titre">' + esc(C.evenement.titreFr) + '</div><div class="e-titre-en">' + esc(C.evenement.titreEn) + '</div>' +
         '<div class="e-qr"><div class="qr">' + qrSvg(URL_APP) + '</div><p><span class="fr">Un téléphone par équipe :<br>scannez pour entrer dans l\'enquête</span><br><br><span class="en">One phone per team:<br>scan to join the investigation</span></p></div>' +
         '<div class="carte e-wifi">Wifi : <b>' + esc(C.evenement.wifiReseau) + '</b> · Code : <b>' + esc(C.evenement.wifiCode) + '</b></div></div></div>';
     } else if (ph === 'equipes') {
