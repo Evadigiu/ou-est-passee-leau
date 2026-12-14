@@ -2,8 +2,7 @@
    SCANNER INTÉGRÉ (même mécanique que le Sanctuaire des brumes)
    Le QR est lu depuis la page : la table s'ouvre dans le même onglet,
    l'équipe reste connectée. Moteurs : BarcodeDetector (Android) sinon
-   jsQR (iPhone), chargé à la première ouverture. Secours : taper le
-   numéro de la table.
+   jsQR (iPhone), chargé à la première ouverture.
    window.Scanner.ouvrir(function (table) { ... }) appelle la fonction
    avec un numéro de table 1 à 7.
    ===================================================================== */
@@ -66,8 +65,6 @@
       '<div class="scanner-cadre"><video playsinline muted autoplay></video><div class="scanner-viseur"></div></div>' +
       '<p class="scanner-consigne">Visez le QR code de la table<br><span class="en">Aim at the table\'s QR code</span></p>' +
       '<p class="scanner-erreur" hidden></p>' +
-      '<div class="scanner-secours"><span>Ou touchez le numéro de la table · <span class="en">Or tap the table number</span></span><div class="rang">' +
-      [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<button class="mini" data-n="' + n + '">' + n + '</button>'; }).join('') + '</div></div>' +
       '<button class="btn sec scanner-fermer">Annuler<span class="sep"></span>Cancel</button>';
     document.body.appendChild(fond);
     var video = fond.querySelector('video'), consigne = fond.querySelector('.scanner-consigne'), erreur = fond.querySelector('.scanner-erreur');
@@ -84,11 +81,10 @@
     document.addEventListener('visibilitychange', vis);
     ouvert = { fermer: fermer };
     fond.querySelector('.scanner-fermer').onclick = fermer;
-    fond.querySelectorAll('[data-n]').forEach(function (b) { b.onclick = function () { trouve(+b.dataset.n); }; });
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       consigne.hidden = true; fond.querySelector('.scanner-cadre').hidden = true;
-      return dire('Caméra indisponible : touchez le numéro de la table. · Camera unavailable: tap the table number.');
+      return dire('Caméra indisponible : prévenez un animateur. · Camera unavailable: please ask a host.');
     }
     var lecteur = preparerLecteur();
     navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (f) {
@@ -107,13 +103,13 @@
             minuteur = setTimeout(tour, 150);
           });
         })();
-      }, function () { dire('Le scanner n\'a pas pu se charger : touchez le numéro de la table. · Tap the table number.'); });
+      }, function () { dire('Le scanner n\'a pas pu se charger : prévenez un animateur. · Please ask a host.'); });
     }).catch(function (err) {
       if (!actif) return;
       fond.querySelector('.scanner-cadre').hidden = true; consigne.hidden = true;
       var refus = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
-      dire(refus ? 'Accès à la caméra refusé : autorisez-le pour ce site dans les réglages, ou touchez le numéro de la table. · Camera access denied: tap the table number.'
-                 : 'La caméra ne répond pas : touchez le numéro de la table. · Camera not responding: tap the table number.');
+      dire(refus ? 'Accès à la caméra refusé : autorisez-le pour ce site dans les réglages du téléphone. · Camera access denied: allow it in your phone settings.'
+                 : 'La caméra ne répond pas : prévenez un animateur. · Camera not responding: please ask a host.');
     });
   }
   window.Scanner = { ouvrir: ouvrir, tableDepuis: tableDepuis };
