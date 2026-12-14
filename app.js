@@ -47,7 +47,6 @@ var VUE = PARAMS.v || 'equipe';
 var S = null, OFFSET = 0, SIG = '';
 var $app = document.getElementById('app');
 if (DEMO) { var bd = document.createElement('div'); bd.textContent = 'Démo (ce navigateur seulement) · code animateur 1612'; document.body.style.paddingTop = '20px'; bd.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:20;background:#ee3f81;color:#fff;font:700 11px Mulish,sans-serif;letter-spacing:1px;text-align:center;padding:4px'; document.body.appendChild(bd); }
-document.getElementById('fond').style.backgroundImage = 'url(' + IMG.fond + ')';
 
 /* ============================== outils ============================== */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -161,6 +160,7 @@ var avantFin = 1, finTemps = function () {};
 setInterval(function () {
   var r = restant();
   document.querySelectorAll('[data-temps]').forEach(function (el) { el.textContent = mmss(r); el.classList.toggle('fini', r <= 0); });
+  document.querySelectorAll('[data-ring]').forEach(function (el) { el.setAttribute('stroke-dasharray', (295.3 * Math.min(1, r / (C.evenement.dureeMancheMin * 60000))).toFixed(1) + ' 295.3'); });
   if (S && S.g.round && avantFin > 0 && r <= 0) finTemps();
   avantFin = S && S.g.round ? r : 1;
   tic();
@@ -185,7 +185,7 @@ function vueEquipe() {
     if (avecEq && t) {
       var faits = 0, bar = '';
       for (var i = 1; i <= NB; i++) { var ok = !!t.res[i]; bar += '<b class="' + (ok ? 'ok' : (ecran === 'epreuve' && tableOuverte === i ? 'ici' : '')) + '"></b>'; }
-      h += '<div class="ligne-eq"><div class="chip"><i></i><span>Équipe ' + t.id + (t.nom ? ' · ' + esc(t.nom) : '') + '</span></div><div class="total">' + goutte(true) + totalEq(t) + '</div></div><div class="barre">' + bar + '</div>';
+      h += '<div class="ligne-eq"><div class="chip"><i></i><span>Équipe ' + t.id + (t.nom ? ' · ' + esc(t.nom) : '') + '</span></div><div class="langues"><span class="a">FR</span><span class="b">EN</span></div></div><div class="barre">' + bar + '</div>';
     }
     $app.innerHTML = '<div class="tel">' + h + corps + '<div class="pied">' + esc(C.evenement.titreFr) + ' · ' + esc(C.evenement.titreEn) + '</div></div>';
   }
@@ -265,6 +265,7 @@ function vueEquipe() {
         (fait ? '' : bouton('ouvrir', 'Ouvrir l\'épreuve', 'Open the trial', '', 'data-t="' + maTable + '"') + '<p class="bareme" style="text-align:center">ou scannez le QR code de la table · or scan the table\'s QR code</p>');
     }
     var nbI = Object.keys(t.res).length;
+    corps += '<div class="carte bloc" style="display:flex;justify-content:space-between;align-items:center"><div class="lab">Vos gouttes <em>· Your drops</em></div><div class="total" style="font-size:30px">' + goutte(true) + totalEq(t) + '</div></div>';
     corps += '<div class="duo">' + bouton('indices', 'Mes indices (' + nbI + ')', 'My clues', 'sec') + bouton('regles', 'Règles', 'Rules', 'sec') + '</div>';
     cadre(corps, true);
     actions({ ouvrir: function (bt) { tableOuverte = +bt.dataset.t; forceTable = false; ecran = 'epreuve'; rendu(); } });
@@ -296,7 +297,7 @@ function vueEquipe() {
   /* ---------------- épreuve ---------------- */
   function enteteEpreuve(table) {
     var e = E[table];
-    return '<div class="eyebrow">Table ' + table + ' · Épreuve <em>· Trial</em><span class="mini-temps" data-temps>' + (S.g.round ? mmss(restant()) : '') + '</span></div><h1>' + esc(e.fr) + '</h1><div class="h1en">' + esc(e.en) + '</div>';
+    return '<div class="eyebrow">Épreuve ' + table + ' <em>· Trial ' + table + '</em><span class="mini-temps" data-temps>' + (S.g.round ? mmss(restant()) : '') + '</span></div><h1>' + esc(e.fr) + '</h1><div class="h1en">' + esc(e.en) + '</div>';
   }
   function ecranEpreuve() {
     var table = tableOuverte, e = E[table], t = equipe(ID);
@@ -314,7 +315,24 @@ function vueEquipe() {
     if (!P.debut) { P = { table: table, debut: true }; }
     ({ mimes: jeuMimes, animateur: jeuAnimateur, code: jeuCode, sonore: jeuSonore, aromes: jeuAromes })[e.type](table, e);
   }
-  function intro(table, e) { return enteteEpreuve(table) + '<div class="carte bloc">' + bi(e.consFr, e.consEn) + '<p class="bareme">' + esc(e.baremeFr) + '<br><span class="en">' + esc(e.baremeEn) + '</span></p></div>'; }
+  var MEDAILLE = '<svg viewBox="0 0 54 54" width="54" height="54" fill="none" stroke="#f68f7c" stroke-linecap="round" stroke-linejoin="round"><circle cx="27" cy="27" r="26" stroke-width="1.2"/><circle cx="27" cy="27" r="22.5" stroke-width=".6" opacity=".5"/><path d="M17 13 L27 27 L37 13" stroke-width="1.8"/><path d="M27 27 L27 33" stroke-width="1.8"/><path d="M27 35.2 c0 0 -2.2 2.6 -2.2 4 a2.2 2.2 0 0 0 4.4 0 c0 -1.4 -2.2 -4 -2.2 -4z" fill="#f68f7c" stroke="none"/></svg>';
+  function anneau() {
+    var tot = C.evenement.dureeMancheMin * 60000, r = S.g.round ? restant() : tot;
+    return '<div class="anneau"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="47" stroke="rgba(224,244,230,.15)" stroke-width="5" fill="none"/><circle data-ring cx="52" cy="52" r="47" stroke="#f68f7c" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="' + (295.3 * Math.min(1, r / tot)).toFixed(1) + ' 295.3" transform="rotate(-90 52 52)"/></svg>' +
+      '<div class="t"><b data-temps>' + mmss(r) + '</b><small>sur / of ' + C.evenement.dureeMancheMin + ':00</small></div></div>';
+  }
+  function carteGouttes(table, e) {
+    var r = equipe(ID).res[table], g = r ? r.gouttes : (P.enCours ? 1 : 0), d = '';
+    for (var i = 0; i < 3; i++) d += goutte(i < g);
+    var fr = e.baremeFr.split(' · '), en = e.baremeEn.split(' · ');
+    var li = fr.map(function (x, k) { var n = parseInt(x, 10) || (k + 1); return '<li class="' + (g >= n ? 'ok' : '') + '"><span>' + esc(x.replace(/^\d+ gouttes? : /, n + ' · ')) + ' <i class="en" style="font-style:normal">· ' + esc((en[k] || '').replace(/^\d+ drops? ?: /, '')) + '</i></span></li>'; }).join('');
+    return '<div class="mini-gouttes">' + d + '</div><ul class="detail">' + li + '</ul>';
+  }
+  function intro(table, e) {
+    return enteteEpreuve(table) +
+      '<div class="carte voix">' + MEDAILLE + '<div><div class="qui">' + (e.animateur ? esc(e.animateur) + ' · votre animateur' : 'Consigne · Instructions') + '</div>' + bi(e.consFr, e.consEn) + '</div></div>' +
+      '<div class="duo"><div class="carte"><div class="lab">Temps <em>· Time</em></div>' + anneau() + '</div><div class="carte"><div class="lab">Gouttes <em>· Drops</em></div>' + carteGouttes(table, e) + '</div></div>';
+  }
   function sauverP() { setProg(P.table, P); }
   function terminer(table, score, max) {
     var g = gouttesDe(table, score);
@@ -350,7 +368,7 @@ function vueEquipe() {
     P.enCours = P.etape !== 'intro'; sauverP();
     var j = joueurs[P.i % joueurs.length], m = C.mimes[P.mots[P.i]], corps = '';
     if (P.etape === 'intro') {
-      corps = intro(table, e) + bouton('go', 'Commencer', 'Start');
+      corps = intro(table, e) + bouton('go', 'Commencer', 'Start') + '<button class="lien" data-a="indices">Mes indices · My clues</button>';
     } else if (P.etape === 'appel') {
       corps = enteteEpreuve(table) + '<p class="bareme">Mime ' + (P.i + 1) + '/5 · ' + P.ok + ' trouvé' + (P.ok > 1 ? 's' : '') + '</p>' +
         '<div class="carte-mot" id="cm"><div class="in"><div class="face av"><div class="appel">' + esc(j.n) + ', à toi !</div><div class="en" style="font-family:var(--titre);font-size:20px;margin-top:4px">' + esc(j.n) + ', your turn!</div>' +
@@ -430,7 +448,7 @@ function vueEquipe() {
     if (P.i == null) { P.i = 0; P.ok = 0; P.etape = 'intro'; }
     P.enCours = P.etape !== 'intro'; sauverP();
     var p = e.pistes[P.i], ordre = melange(p.fr, P.i + 3), corps;
-    if (P.etape === 'intro') corps = intro(table, e) + bouton('go', 'Commencer', 'Start');
+    if (P.etape === 'intro') corps = intro(table, e) + bouton('go', 'Commencer', 'Start') + '<button class="lien" data-a="indices">Mes indices · My clues</button>';
     else if (P.etape === 'ecoute') {
       corps = enteteEpreuve(table) + '<p class="bareme">Son ' + (P.i + 1) + '/10 · ' + P.ok + ' bonne' + (P.ok > 1 ? 's' : '') + ' réponse' + (P.ok > 1 ? 's' : '') + '</p>' +
         '<div class="carte bloc"><div class="lab" id="etat">Chargement du son… <em>· Loading…</em></div><div class="progression"><i id="prog"></i></div>' +
