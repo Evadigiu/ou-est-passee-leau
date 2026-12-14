@@ -229,11 +229,11 @@ function vueEquipe() {
 
   function ecranInscription() {
     var prevus = (C.equipesPrevues && C.equipesPrevues[ID - 1]) || [];
-    var t = equipe(ID), brouillon = ls('insc' + ID) || { nom: t.nom || '', j: prevus.map(function (n) { return { n: n, l: (C.languesPrevues && C.languesPrevues[n]) || 'fr' }; }) };
+    var t = equipe(ID), brouillon = ls('insc' + ID) || { nom: t.nom || '', j: prevus.map(function (n) { var l = (C.languesPrevues && C.languesPrevues[n]) || 'fr'; return { n: n, l: l === 'fr' ? 'fr' : 'en' }; }) };
     while (brouillon.j.length < 5) brouillon.j.push({ n: '', l: 'fr' });
     var lignes = brouillon.j.map(function (j, k) {
       return '<div class="joueur"><input class="champ" data-j="' + k + '" placeholder="Prénom ' + (k + 1) + ' · First name" value="' + esc(j.n) + '" maxlength="24">' +
-        '<div class="bascule" data-k="' + k + '"><button class="fr ' + (j.l === 'fr' ? 'on' : '') + '" data-l="fr">FR</button><button class="en ' + (j.l === 'en' ? 'on' : '') + '" data-l="en">EN</button></div></div>';
+        '<div class="bascule" data-k="' + k + '"><button class="fr ' + (j.l === 'fr' ? 'on' : '') + '" data-l="fr">FR</button><button class="en ' + (j.l === 'en' ? 'on' : '') + '" data-l="en">' + (C.languesPrevues && C.languesPrevues[j.n] === 'de' ? 'DE' : 'EN') + '</button></div></div>';
     }).join('');
     cadre('<div class="eyebrow">Équipe ' + ID + ' · <em>Team ' + ID + '</em></div><h1>Votre équipe</h1><div class="h1en">Your team</div>' +
       '<div class="carte bloc"><div class="lab">Nom d\'équipe <em>· Team name</em></div><input class="champ" id="nom" style="margin-top:8px" maxlength="40" value="' + esc(brouillon.nom) + '" placeholder="Les Cascades…">' +
@@ -376,13 +376,14 @@ function vueEquipe() {
     if (!P.mots) { var dep = (ID - 1) % C.mimes.length; P.mots = []; for (var k = 0; k < 5; k++) P.mots.push((dep + k) % C.mimes.length); P.i = 0; P.ok = 0; P.essais = 0; P.etape = 'intro'; }
     P.enCours = P.etape !== 'intro'; sauverP();
     var j = joueurs[P.i % joueurs.length], m = C.mimes[P.mots[P.i]], corps = '';
+    var lj = (j.l === 'en' && C.languesPrevues && C.languesPrevues[j.n] === 'de') ? 'de' : j.l;
     if (P.etape === 'intro') {
       corps = intro(table, e) + bouton('go', 'Commencer', 'Start') + '<button class="lien" data-a="indices">Mes indices · My clues</button>';
     } else if (P.etape === 'appel') {
       corps = enteteEpreuve(table) + '<p class="bareme">Mime ' + (P.i + 1) + '/5 · ' + P.ok + ' trouvé' + (P.ok > 1 ? 's' : '') + '</p>' +
-        '<div class="carte-mot" id="cm"><div class="in"><div class="face av"><div class="appel">' + esc(j.n) + (j.l === 'en' ? ', your turn!' : ', à toi !') + '</div>' +
-        '<p class="bareme" style="margin-top:14px">' + (j.l === 'en' ? 'Tap to see your word. 10 seconds, then it disappears. Don\'t show it to the others!' : 'Touche pour voir ton mot. 10 secondes, puis il disparaît. Ne le montre pas aux autres !') + '</p></div>' +
-        '<div class="face ar"><b>' + esc(j.l === 'en' ? m.en : m.fr) + '</b><div class="compte"><i id="cpt"></i></div></div></div></div>' + boutonFinTemps();
+        '<div class="carte-mot" id="cm"><div class="in"><div class="face av"><div class="appel">' + esc(j.n) + ({ en: ', your turn!', de: ', du bist dran!' }[lj] || ', à toi !') + '</div>' +
+        '<p class="bareme" style="margin-top:14px">' + ({ en: 'Tap to see your word. 10 seconds, then it disappears. Don\'t show it to the others!', de: 'Tippe, um dein Wort zu sehen. 10 Sekunden, dann verschwindet es. Zeig es den anderen nicht!' }[lj] || 'Touche pour voir ton mot. 10 secondes, puis il disparaît. Ne le montre pas aux autres !') + '</p></div>' +
+        '<div class="face ar"><b>' + esc(lj === 'de' ? (m.de || m.en) : lj === 'en' ? m.en : m.fr) + '</b><div class="compte"><i id="cpt"></i></div></div></div></div>' + boutonFinTemps();
     } else if (P.etape === 'devine') {
       corps = enteteEpreuve(table) + '<p class="bareme">Mime ' + (P.i + 1) + '/5 · ' + esc(j.n) + ' mime · is acting</p>' +
         '<div class="carte bloc">' + bi('Mimez ! Les autres devinent et écrivent leur réponse.', 'Act it out! The others guess and type their answer.') +

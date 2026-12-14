@@ -30,12 +30,12 @@ window.C = {
   ],
 
   /* Langue de chaque joueur, pré-remplie à l'inscription (modifiable). Absent = FR.
-     Ágnes et János parlent allemand seulement : EN par défaut, Tania et Lionel traduiront. */
+     "de" = allemand : seuls l'appel et le mot des mimes sont traduits (le reste en EN). */
   languesPrevues: {
     Antoine: "fr", Vlad: "fr", Francesco: "fr", Fabio: "fr",
     Alex: "en", Zoran: "en", Kim: "en", Reni: "en", Peter: "en", Rocio: "en",
     Colin: "en", Gundula: "en", Raimund: "en", Harald: "en", Zoya: "en",
-    "Ágnes": "en", "János": "en"
+    "Ágnes": "de", "János": "de"
   },
 
   /* ----------------------------- LES 7 TABLES ----------------------------- */
@@ -178,25 +178,25 @@ window.C = {
   /* Mimes : 7 mots, chaque équipe en reçoit 5. ok = mots acceptés (FR et EN).
      Chiffres : ADEME, agirpourlatransition.ademe.fr. Les 2 derniers sont sans chiffre. */
   mimes: [
-    { fr: "Prendre une douche", en: "Take a shower", ok: ["douche", "doucher", "shower"],
+    { fr: "Prendre une douche", de: "Duschen", en: "Take a shower", ok: ["douche", "doucher", "shower"],
       infoFr: "Une douche de moins de 5 minutes : environ 35 litres. Un quart d'heure : près de 100 litres (ADEME).",
       infoEn: "A shower under 5 minutes: about 35 litres. A quarter of an hour: nearly 100 litres (ADEME)." },
-    { fr: "Prendre un bain", en: "Take a bath", ok: ["bain", "baignoire", "bath", "bathtub", "tub"],
+    { fr: "Prendre un bain", de: "Ein Bad nehmen", en: "Take a bath", ok: ["bain", "baignoire", "bath", "bathtub", "tub"],
       infoFr: "Un bain : jusqu'à 200 litres, presque 6 fois une douche rapide (ADEME).",
       infoEn: "A bath: up to 200 litres, almost 6 times a quick shower (ADEME)." },
-    { fr: "Lancer le lave-vaisselle", en: "Run the dishwasher", ok: ["vaisselle", "lave vaisselle", "dishwasher", "dishes", "dish"],
+    { fr: "Lancer le lave-vaisselle", de: "Die Spülmaschine anstellen", en: "Run the dishwasher", ok: ["vaisselle", "lave vaisselle", "dishwasher", "dishes", "dish"],
       infoFr: "Un lave-vaisselle utilise 10 à 20 litres par cycle (ADEME).",
       infoEn: "A dishwasher uses 10 to 20 litres per cycle (ADEME)." },
-    { fr: "Faire une lessive", en: "Do the laundry", ok: ["lessive", "lave linge", "machine a laver", "linge", "laundry", "washing machine", "washing"],
+    { fr: "Faire une lessive", de: "Wäsche waschen", en: "Do the laundry", ok: ["lessive", "lave linge", "machine a laver", "linge", "laundry", "washing machine", "washing"],
       infoFr: "Un lave-linge : 40 à 80 litres par cycle. Le remplir à fond, c'est autant de cycles en moins (ADEME).",
       infoEn: "A washing machine: 40 to 80 litres per cycle. Running it full means fewer cycles (ADEME)." },
-    { fr: "Réparer un robinet qui fuit", en: "Fix a leaking tap", ok: ["robinet", "fuite", "goutte", "plombier", "tap", "faucet", "leak", "drip", "plumber"],
+    { fr: "Réparer un robinet qui fuit", de: "Einen tropfenden Wasserhahn reparieren", en: "Fix a leaking tap", ok: ["robinet", "fuite", "goutte", "plombier", "tap", "faucet", "leak", "drip", "plumber"],
       infoFr: "Un robinet qui goutte peut perdre jusqu'à des centaines de litres par jour (ADEME).",
       infoEn: "A dripping tap can waste up to hundreds of litres a day (ADEME)." },
-    { fr: "Plonger dans la piscine", en: "Dive into the pool", ok: ["plonge", "plonger", "plongeon", "piscine", "nage", "nager", "dive", "diving", "pool", "swim"],
+    { fr: "Plonger dans la piscine", de: "In den Pool springen", en: "Dive into the pool", ok: ["plonge", "plonger", "plongeon", "piscine", "nage", "nager", "dive", "diving", "pool", "swim"],
       infoFr: "⚠ PROVISOIRE : une phrase Waterair sur l'entretien de l'eau de la piscine.",
       infoEn: "⚠ PROVISOIRE: a Waterair line about looking after pool water." },
-    { fr: "Se brosser les dents", en: "Brush your teeth", ok: ["dent", "dents", "brosse", "brosser", "teeth", "tooth", "toothbrush", "brush"],
+    { fr: "Se brosser les dents", de: "Zähne putzen", en: "Brush your teeth", ok: ["dent", "dents", "brosse", "brosser", "teeth", "tooth", "toothbrush", "brush"],
       infoFr: "Fermer le robinet pendant le brossage : l'eau qui coule pour rien part directement à l'égout.",
       infoEn: "Turn the tap off while brushing: water running for nothing goes straight down the drain." }
   ],
