@@ -219,10 +219,11 @@ function vueEquipe() {
   }
 
   function ecranInscription() {
-    var t = equipe(ID), brouillon = ls('insc' + ID) || { nom: t.nom || '', j: [] };
+    var prevus = (C.equipesPrevues && C.equipesPrevues[ID - 1]) || [];
+    var t = equipe(ID), brouillon = ls('insc' + ID) || { nom: t.nom || '', j: prevus.map(function (n) { return { n: n, l: 'fr' }; }) };
     while (brouillon.j.length < 5) brouillon.j.push({ n: '', l: 'fr' });
     var lignes = brouillon.j.map(function (j, k) {
-      return '<div class="joueur"><input class="champ" data-j="' + k + '" placeholder="Prénom ' + (k + 1) + (k === 0 ? ' (capitaine)' : '') + ' · First name" value="' + esc(j.n) + '" maxlength="24">' +
+      return '<div class="joueur"><input class="champ" data-j="' + k + '" placeholder="Prénom ' + (k + 1) + ' · First name" value="' + esc(j.n) + '" maxlength="24">' +
         '<div class="bascule" data-k="' + k + '"><button class="fr ' + (j.l === 'fr' ? 'on' : '') + '" data-l="fr">FR</button><button class="en ' + (j.l === 'en' ? 'on' : '') + '" data-l="en">EN</button></div></div>';
     }).join('');
     cadre('<div class="eyebrow">Équipe ' + ID + ' · <em>Team ' + ID + '</em></div><h1>Votre équipe</h1><div class="h1en">Your team</div>' +
@@ -569,7 +570,7 @@ function vueEcran() {
       h += '<div style="position:absolute;top:5em;left:3em"><div class="e-titre-en"><span class="fr">Formez vos équipes</span> · Form your teams</div></div><div class="e-equipes">';
       for (var i = 1; i <= NB; i++) {
         var t = S.equipes[i - 1], noms = (C.equipesPrevues[i - 1] && C.equipesPrevues[i - 1].length) ? C.equipesPrevues[i - 1] : t.joueurs.map(function (j) { return j.n; });
-        h += '<div class="carte"><div class="n">Équipe ' + i + '</div><div class="nm">' + esc(t.nom) + '</div><ul>' + noms.map(function (n, k) { return '<li class="' + (k === 0 ? 'cap' : '') + '">' + esc(n) + '</li>'; }).join('') + '</ul></div>';
+        h += '<div class="carte"><div class="n">Équipe ' + i + '</div><div class="nm">' + esc(t.nom) + '</div><ul>' + noms.map(function (n, k) { return '<li class="' + (k === 0 && C.capitaineEnPremier ? 'cap' : '') + '">' + esc(n) + '</li>'; }).join('') + '</ul></div>';
       }
       h += '<div class="carte" style="display:flex;align-items:center;justify-content:center"><div class="qr" style="background:#fff;padding:.6em;border-radius:.6em;width:12em;height:12em">' + qrSvg(URL_APP) + '</div></div></div>';
     } else if (ph === 'sourciere' || ph === 'denouement') {

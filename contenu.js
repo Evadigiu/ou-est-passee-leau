@@ -15,11 +15,18 @@ window.C = {
     dureeMancheMin: 15
   },
 
-  /* Composition des équipes affichée à l'écran à 14h15 (5 prénoms par équipe,
-     le capitaine bilingue en premier). ⚠ PROVISOIRE : vide = on affiche
-     les prénoms saisis par les équipes elles-mêmes. */
+  /* Composition des équipes, validée par eva le 14/12 (31 joueurs). Affichée à l'écran à 14h15
+     et pré-remplie dans l'inscription de chaque équipe. capitaineEnPremier : true si le premier
+     prénom de chaque liste est le capitaine bilingue (il est alors marqué ★ FR/EN à l'écran). */
+  capitaineEnPremier: false,
   equipesPrevues: [
-    [], [], [], [], [], [], []
+    ["Tania", "Antoine", "Ágnes", "Filipe"],
+    ["Lionel", "Colin", "János", "Silvia", "Rocio"],
+    ["Victor", "Karine", "Zoran", "Vlad", "Reni"],
+    ["Dominique", "Peggy", "Francesco", "Harald", "Peter"],
+    ["Lydia", "Norah", "Fabio", "Gundula"],
+    ["David", "Frédéric", "Raimund", "Alex"],
+    ["Laurine", "Issam", "Zoya", "Kim"]
   ],
 
   /* ----------------------------- LES 7 TABLES ----------------------------- */
