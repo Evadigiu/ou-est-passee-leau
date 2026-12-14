@@ -1,6 +1,6 @@
 /* Branchement à la base Supabase (même projet que le Sanctuaire des brumes, tables wa_*) */
-var SUPABASE_URL = ""; /* vide = mode démo (données dans ce navigateur) */
-var SUPABASE_ANON_KEY = "";
+var SUPABASE_URL = "https://ikktqqzltnqdiepkyiio.supabase.co"; /* vide = mode démo (données dans ce navigateur) */
+var SUPABASE_ANON_KEY = "sb_publishable_ve7u8DzYEI-I2nhDfCal0Q_VwX1Pbz-"; /* clé publique « publishable » */
 
 /* ---------- mode démo : même logique que la base, stockée dans ce navigateur ----------
    Ouvrez l'écran, un téléphone et la régie dans plusieurs onglets du même navigateur : ils se synchronisent. */
@@ -58,6 +58,11 @@ var RPC = {
   api_pin: function (pin) { return ['wa_pin', { p_pin: String(pin) }]; },
   api_staff: function (pin, action, a) { return ['wa_staff', { p_pin: String(pin), p_action: action, p_a: a || {} }]; }
 };
+function entetes() { // les nouvelles clés sb_publishable_ ne vont que dans « apikey », les anciennes (JWT) aussi en Bearer
+  var h = { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY };
+  if (/^eyJ/.test(SUPABASE_ANON_KEY)) h.Authorization = 'Bearer ' + SUPABASE_ANON_KEY;
+  return h;
+}
 function api(fn) {
   var c = RPC[fn].apply(null, [].slice.call(arguments, 1));
   if (DEMO) return new Promise(function (ok, ko) {
@@ -67,7 +72,7 @@ function api(fn) {
   });
   return fetch(SUPABASE_URL + '/rest/v1/rpc/' + c[0], {
     method: 'POST', cache: 'no-store',
-    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY },
+    headers: entetes(),
     body: JSON.stringify(c[1])
   }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.message) || ('Erreur ' + r.status)); return j; }); });
 }
