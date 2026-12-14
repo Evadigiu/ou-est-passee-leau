@@ -178,7 +178,11 @@ function vueEquipe() {
   var ecran = 'hub', tableOuverte = null, forceTable = false;
   var P = {}; // progression locale de l'épreuve en cours
 
-  if (PARAMS.t) { tableOuverte = +PARAMS.t; ecran = 'epreuve'; }
+  if (PARAMS.t) { tableOuverte = +PARAMS.t; ecran = 'epreuve'; try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  function allerTable(n) {
+    if (audio) audio.pause(); tic = function () {};
+    P = {}; tableOuverte = n; forceTable = false; ecran = ID && equipe(ID) && equipe(ID).inscrite ? 'epreuve' : ecran; rendu();
+  }
   // quand le chrono tombe à zéro pendant une épreuve, on affiche le bouton « Terminer »
   finTemps = function () { if (ecran === 'epreuve' && P.enCours && E[P.table] && E[P.table].type !== 'animateur' && !document.querySelector('[data-a="finir"]')) { var z = document.createElement('div'); z.innerHTML = boutonFinTemps(); var tel = $app.querySelector('.tel'); tel.insertBefore(z, tel.querySelector('.pied')); actionsFin(); } };
 
@@ -190,7 +194,7 @@ function vueEquipe() {
     if (avecEq && t) {
       var faits = 0, bar = '';
       for (var i = 1; i <= NB; i++) { var ok = !!t.res[i]; bar += '<b class="' + (ok ? 'ok' : (ecran === 'epreuve' && tableOuverte === i ? 'ici' : '')) + '"></b>'; }
-      h += '<div class="ligne-eq"><div class="chip"><i></i><span>Équipe ' + t.id + (t.nom ? ' · ' + esc(t.nom) : '') + '</span></div><div class="langues"><span class="a">FR</span><span class="b">EN</span></div></div><div class="barre">' + bar + '</div>';
+      h += '<div class="ligne-eq"><div class="chip"><i></i><span>Équipe ' + t.id + (t.nom ? ' · ' + esc(t.nom) : '') + '</span></div><button class="scan-mini" data-a="scanner" aria-label="Scanner le QR code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>QR</button><div class="langues"><span class="a">FR</span><span class="b">EN</span></div></div><div class="barre">' + bar + '</div>';
     }
     $app.innerHTML = '<div class="tel">' + h + corps + '<div class="pied">' + esc(C.evenement.titreFr) + ' · ' + esc(C.evenement.titreEn) + '</div></div>';
   }
@@ -267,7 +271,7 @@ function vueEquipe() {
         '<div class="carte bloc"><div class="lab">Votre table <em>· Your table</em></div><div style="font-family:var(--titre);font-size:30px;color:var(--corail-clair);margin-top:6px">Table ' + maTable + '</div>' +
         '<p class="p-fr" style="margin-top:4px">' + esc(e.fr) + '</p><p class="p-en" style="margin-top:2px">' + esc(e.en) + '</p>' +
         (fait ? '<p class="note-ok">✓ Épreuve terminée · attendez le signal pour changer de table<br>Done · wait for the signal to switch tables</p>' : '') + '</div>' +
-        (fait ? '' : bouton('ouvrir', 'Ouvrir l\'épreuve', 'Open the trial', '', 'data-t="' + maTable + '"') + '<p class="bareme" style="text-align:center">ou scannez le QR code de la table · or scan the table\'s QR code</p>');
+        (fait ? '' : bouton('scanner', 'Scanner le QR de la table', 'Scan the table QR') + '<button class="lien" data-a="ouvrir" data-t="' + maTable + '">ou ouvrir l\'épreuve ' + maTable + ' directement · or open it directly</button>');
     }
     var nbI = Object.keys(t.res).length;
     corps += '<div class="carte bloc" style="display:flex;justify-content:space-between;align-items:center"><div class="lab">Vos gouttes <em>· Your drops</em></div><div class="total" style="font-size:30px">' + goutte(true) + totalEq(t) + '</div></div>';
@@ -568,6 +572,7 @@ function vueEquipe() {
       regles: function () { ecran = 'regles'; rendu(); },
       choisir: function (bt) { ID = +bt.dataset.i; ls('eq', ID); rendu(); },
       changer: function () { ID = null; ls('eq', null); rendu(); },
+      scanner: function () { window.Scanner.ouvrir(allerTable); },
       ecouter: function (bt) { chargerSon(bt.dataset.f).then(function (s) { new Audio(s).play().catch(function () { toast('Son non disponible · Sound unavailable'); }); }); }
     };
     for (var k in sup) base[k] = sup[k];

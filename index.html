@@ -213,6 +213,17 @@ h1{font-family:var(--titre);font-weight:normal;font-size:32px;line-height:1.05;c
 
 /* ======== DA « glaçure turquoise » (14/12) ======== */
 body{background:transparent}
+.scanner{position:fixed;inset:0;z-index:30;background:rgba(3,22,26,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px;text-align:center}
+.scanner-cadre{position:relative;width:min(78vw,340px);aspect-ratio:1;border-radius:16px;overflow:hidden;background:#000}
+.scanner-cadre video{width:100%;height:100%;object-fit:cover}
+.scanner-viseur{position:absolute;inset:14%;border:3px solid var(--corail);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.scanner-consigne{font-size:15px;line-height:1.4}
+.scanner-erreur{color:#fdece3;background:rgba(238,63,129,.2);border:1px solid rgba(238,63,129,.6);border-radius:10px;padding:10px 12px;font-size:14px;max-width:360px}
+.scanner-secours{font-size:13px;color:var(--doux)} .scanner-secours .rang{justify-content:center}
+.scanner-secours .mini{min-width:42px;min-height:42px;font-size:16px}
+.scanner .btn{max-width:360px}
+.scan-mini{border:1px solid var(--trait);background:var(--chip);border-radius:30px;padding:8px 12px;font:800 11px Mulish;letter-spacing:1px;color:#fff;display:flex;align-items:center;gap:6px;flex:none}
+.scan-mini svg{width:16px;height:16px}
 .e-st{background:rgba(4,34,38,.74);border-radius:1em;padding:1.2em 2em;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .e-centre{background:rgba(4,34,38,.6);border-radius:1.2em;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .ecran .haut{text-shadow:0 1px 8px rgba(0,0,0,.7)}
@@ -257,6 +268,7 @@ h1{font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-s
 <div id="app"></div>
 <script src="contenu.js"></script>
 <script src="bibli.js"></script>
+<script src="scanner.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
