@@ -29,6 +29,15 @@ window.C = {
     ["Laurine", "Issam", "Zoya", "Kim"]
   ],
 
+  /* Langue de chaque joueur, pré-remplie à l'inscription (modifiable). Absent = FR.
+     Ágnes et János parlent allemand seulement : EN par défaut, Tania et Lionel traduiront. */
+  languesPrevues: {
+    Antoine: "fr", Vlad: "fr", Francesco: "fr", Fabio: "fr",
+    Alex: "en", Zoran: "en", Kim: "en", Reni: "en", Peter: "en", Rocio: "en",
+    Colin: "en", Gundula: "en", Raimund: "en", Harald: "en", Zoya: "en",
+    "Ágnes": "en", "János": "en"
+  },
+
   /* ----------------------------- LES 7 TABLES ----------------------------- */
   epreuves: {
 

@@ -229,7 +229,7 @@ function vueEquipe() {
 
   function ecranInscription() {
     var prevus = (C.equipesPrevues && C.equipesPrevues[ID - 1]) || [];
-    var t = equipe(ID), brouillon = ls('insc' + ID) || { nom: t.nom || '', j: prevus.map(function (n) { return { n: n, l: 'fr' }; }) };
+    var t = equipe(ID), brouillon = ls('insc' + ID) || { nom: t.nom || '', j: prevus.map(function (n) { return { n: n, l: (C.languesPrevues && C.languesPrevues[n]) || 'fr' }; }) };
     while (brouillon.j.length < 5) brouillon.j.push({ n: '', l: 'fr' });
     var lignes = brouillon.j.map(function (j, k) {
       return '<div class="joueur"><input class="champ" data-j="' + k + '" placeholder="Prénom ' + (k + 1) + ' · First name" value="' + esc(j.n) + '" maxlength="24">' +
@@ -380,7 +380,7 @@ function vueEquipe() {
       corps = intro(table, e) + bouton('go', 'Commencer', 'Start') + '<button class="lien" data-a="indices">Mes indices · My clues</button>';
     } else if (P.etape === 'appel') {
       corps = enteteEpreuve(table) + '<p class="bareme">Mime ' + (P.i + 1) + '/5 · ' + P.ok + ' trouvé' + (P.ok > 1 ? 's' : '') + '</p>' +
-        '<div class="carte-mot" id="cm"><div class="in"><div class="face av"><div class="appel">' + esc(j.n) + ', à toi !</div><div class="en" style="font-family:var(--titre);font-size:20px;margin-top:4px">' + esc(j.n) + ', your turn!</div>' +
+        '<div class="carte-mot" id="cm"><div class="in"><div class="face av"><div class="appel">' + esc(j.n) + (j.l === 'en' ? ', your turn!' : ', à toi !') + '</div>' +
         '<p class="bareme" style="margin-top:14px">' + (j.l === 'en' ? 'Tap to see your word. 10 seconds, then it disappears. Don\'t show it to the others!' : 'Touche pour voir ton mot. 10 secondes, puis il disparaît. Ne le montre pas aux autres !') + '</p></div>' +
         '<div class="face ar"><b>' + esc(j.l === 'en' ? m.en : m.fr) + '</b><div class="compte"><i id="cpt"></i></div></div></div></div>' + boutonFinTemps();
     } else if (P.etape === 'devine') {
