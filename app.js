@@ -39,6 +39,9 @@ var DEMO_API = {
   }
 };
 var PARAMS = Object.fromEntries(new URLSearchParams(location.search));
+/* ?reset=1 : vide la mémoire de ce téléphone (équipe choisie, appel, progression) */
+function viderAppareil() { try { Object.keys(localStorage).filter(function (k) { return k.indexOf('wa_') === 0 && k !== 'wa_demo' && k !== 'wa_pin'; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} }
+if (PARAMS.reset) { viderAppareil(); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
 /* Adresse officielle du jeu : utilisée dans tous les QR codes, où que la page soit ouverte */
 var URL_APP = "https://jeu.pomelolab.fr/";
 (function () {
@@ -202,7 +205,13 @@ function vueEquipe() {
     $app.innerHTML = '<div class="tel">' + h + corps + '<div class="pied">' + esc(C.evenement.titreFr) + ' · ' + esc(C.evenement.titreEn) + '</div></div>';
   }
 
+  var verifie = false;
   rendu = function (distant) {
+    if (S && !verifie) { // une équipe mémorisée n'est reprise que si elle est bien inscrite en base
+      verifie = true;
+      var m = ID && equipe(ID);
+      if (ID && (!m || !m.inscrite)) { var garde = ID; viderAppareil(); ID = null; if (m) ls('appel' + garde, null); }
+    }
     if (!S) { $app.innerHTML = '<div class="tel">' + tete() + '<div class="carte attente"><div class="rond"></div><div>Chargement… · Loading…</div></div></div>'; return; }
     var t = ID && equipe(ID);
     // écrans de jeu interactifs : on ne redessine pas à chaque sondage
