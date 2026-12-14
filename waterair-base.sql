@@ -122,8 +122,8 @@ begin
   elsif p_action = 'ajuster' then
     update wa_equipes set ajust = ajust + coalesce((p_a->>'delta')::int, 0) where id = (p_a->>'equipe')::int;
   elsif p_action = 'reset' then
-    delete from wa_resultats;
-    update wa_equipes set nom = '', joueurs = '[]', inscrite = false, fin = null, ajust = 0;
+    delete from wa_resultats where true;   -- « where true » : Supabase refuse les DELETE/UPDATE sans WHERE via l'API
+    update wa_equipes set nom = '', joueurs = '[]', inscrite = false, fin = null, ajust = 0 where true;
     g := '{"phase":"accueil","round":0,"roundEnd":0,"pausedLeft":null,"script":"brief","ligne":-1,"v":0}';
   else
     raise exception 'action inconnue';
