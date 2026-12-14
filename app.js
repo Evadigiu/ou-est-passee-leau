@@ -194,7 +194,7 @@ function vueEquipe() {
     if (avecEq && t) {
       var faits = 0, bar = '';
       for (var i = 1; i <= NB; i++) { var ok = !!t.res[i]; bar += '<b class="' + (ok ? 'ok' : (ecran === 'epreuve' && tableOuverte === i ? 'ici' : '')) + '"></b>'; }
-      h += '<div class="ligne-eq"><div class="chip"><i></i><span>Équipe ' + t.id + (t.nom ? ' · ' + esc(t.nom) : '') + '</span></div><button class="scan-mini" data-a="scanner" aria-label="Scanner le QR code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>QR</button><div class="langues"><span class="a">FR</span><span class="b">EN</span></div></div><div class="barre">' + bar + '</div>';
+      h += '<div class="ligne-eq"><div class="chip"><i></i><span>Équipe ' + t.id + (t.nom ? ' · ' + esc(t.nom) : '') + '</span></div><button class="scan-mini" data-a="scanner" aria-label="Scanner le QR code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>QR</button></div><div class="barre">' + bar + '</div>';
     }
     $app.innerHTML = '<div class="tel">' + h + corps + '<div class="pied">' + esc(C.evenement.titreFr) + ' · ' + esc(C.evenement.titreEn) + '</div></div>';
   }
