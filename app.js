@@ -87,9 +87,12 @@ function ls(k, v) {
   } catch (e) { return null; }
 }
 function maintenant() { return Date.now() + OFFSET; }
-function restant() { if (!S) return 0; var g = S.g; if (g.pausedLeft != null) return g.pausedLeft; return Math.max(0, g.roundEnd - maintenant()); }
+var CHRONO = null; // fin du chrono de l'épreuve en cours (téléphone d'équipe), lancé par « Démarrer »
+function restant() { if (CHRONO) return Math.max(0, CHRONO - maintenant()); if (!S) return 0; var g = S.g; if (g.pausedLeft != null) return g.pausedLeft; return Math.max(0, g.roundEnd - maintenant()); }
 function mmss(ms) { var s = Math.ceil(ms / 1000), m = Math.floor(s / 60); s = s % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
 function tablePour(eq, manche) { return ((eq - 1) + (Math.max(1, manche) - 1)) % NB + 1; }
+// prochaine table d'une équipe : départ, puis +1 à chaque épreuve terminée (7 → 1)
+function prochaineDe(t) { for (var k = 1; k <= NB; k++) { var n = tablePour(t.id, k); if (!t.res[n]) return n; } return null; }
 function equipe(id) { return S && S.toutes.filter(function (t) { return t.id === +id; })[0]; }
 function nomCourt(id) { return id === TEST ? 'Test' : 'Groupe ' + id; }
 function nomEq(t) { return t && t.nom ? t.nom : 'Équipe ' + (t ? t.id : ''); }
@@ -172,8 +175,9 @@ setInterval(function () {
   var r = restant();
   document.querySelectorAll('[data-temps]').forEach(function (el) { el.textContent = mmss(r); el.classList.toggle('fini', r <= 0); });
   document.querySelectorAll('[data-ring]').forEach(function (el) { el.setAttribute('stroke-dasharray', (295.3 * Math.min(1, r / (C.evenement.dureeMancheMin * 60000))).toFixed(1) + ' 295.3'); });
-  if (S && S.g.round && avantFin > 0 && r <= 0) finTemps();
-  avantFin = S && S.g.round ? r : 1;
+  var actif = S && (S.g.round || CHRONO);
+  if (actif && avantFin > 0 && r <= 0) finTemps();
+  avantFin = actif ? r : 1;
   tic();
 }, 500);
 var tic = function () {};
@@ -186,7 +190,7 @@ function vueEquipe() {
 
   if (PARAMS.t) { tableOuverte = +PARAMS.t; ecran = 'epreuve'; try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   function allerTable(n) {
-    if (audio) audio.pause(); tic = function () {};
+    if (audio) audio.pause(); tic = function () {}; CHRONO = null;
     P = {}; tableOuverte = n; forceTable = false; ecran = ID && equipe(ID) && equipe(ID).inscrite ? 'epreuve' : ecran; rendu();
   }
   // quand le chrono tombe à zéro pendant une épreuve, on affiche le bouton « Terminer »
@@ -196,6 +200,7 @@ function vueEquipe() {
   function setProg(table, p) { ls('p' + ID + '_' + table, p); }
 
   function cadre(corps, avecEq) {
+    if (window.Scanner) window.Scanner.fermer();
     var t = equipe(ID), h = tete();
     if (avecEq && t) {
       var faits = 0, bar = '';
@@ -216,6 +221,8 @@ function vueEquipe() {
     var t = ID && equipe(ID);
     // écrans de jeu interactifs : on ne redessine pas à chaque sondage
     if (distant && ecran === 'epreuve' && P.enCours) return majEpreuveDistante();
+    if (distant && (ecran === 'recompense' || ecran === 'revelation')) return;
+    if (distant && ecran === 'hub' && window.Scanner.actif() && t && sigHub(t) === SIGHUB) return;
     if (distant && (ecran === 'inscription' || ecran === 'finale')) { if (ecran === 'finale' && t && t.fin) ecran = 'hub'; else return; }
     if (!ID || !t) return ecranChoix();
     if (!t.inscrite) return ecranInscription();
@@ -224,6 +231,8 @@ function vueEquipe() {
     if (ecran === 'finale') return ecranFinale();
     if ((ph === 'denouement' || ph === 'podium') && ecran === 'hub') return ecranFin();
     if (ecran === 'epreuve') return ecranEpreuve();
+    if (ecran === 'recompense') return ecranRecompense(tableOuverte);
+    if (ecran === 'revelation') return ecranRevelation(tableOuverte);
     if (ecran === 'indices') return ecranIndices();
     if (ecran === 'regles') return ecranRegles();
     return ecranHub();
@@ -274,25 +283,27 @@ function vueEquipe() {
     });
   }
 
+  // prochaine table à jouer : départ, puis +1 à chaque épreuve terminée (7 → 1)
+  var prochaine = prochaineDe;
+  var SIGHUB = '';
+  function sigHub(t) { return JSON.stringify([S.g.phase, t.res, t.inscrite]); }
   function ecranHub() {
-    var t = equipe(ID), g = S.g, r = g.round, corps = '';
-    var maTable = tablePour(ID, r || 1), e = E[maTable], fait = !!t.res[maTable];
-    if (g.phase === 'sourciere') {
-      corps += '<div class="carte bloc">' + bi('Écoutez la sourcière…', 'Listen to the water witch…') + '</div>';
+    var t = equipe(ID), corps = '', n = prochaine(t), premiere = !Object.keys(t.res).length;
+    CHRONO = null; SIGHUB = sigHub(t);
+    if (S.g.phase === 'sourciere') corps += '<div class="carte bloc">' + bi('Écoutez la sourcière…', 'Listen to the water witch…') + '</div>';
+    if (n) {
+      corps += '<div class="carte bloc depart"><div class="lab">' + (premiere ? 'Placez-vous devant la <em>· Go and stand at</em>' : 'Table suivante <em>· Next table</em>') + '</div><div class="gros-num"><small>TABLE</small>' + n + '</div>' +
+        bi(premiere ? 'Au signal, scannez le QR code de la table ici.' : 'Rejoignez-la, puis scannez son QR code ici.', premiere ? 'At the signal, scan the table\'s QR code here.' : 'Go there, then scan its QR code here.') +
+        '<div id="viseur" class="viseur-zone"></div>' +
+        '<button class="lien" data-a="ouvrir" data-t="' + n + '">Le scan ne marche pas ? · Scan not working?</button></div>';
+    } else {
+      corps += '<div class="carte bloc depart"><div class="lab">Bravo <em>· Well done</em></div>' + bi('Vous avez terminé les 7 épreuves ! Relisez vos indices en attendant la sourcière.', 'You have finished all 7 trials! Read your clues again while you wait for the water witch.') + '</div>';
     }
-    if (r === 0) {
-      corps += '<div class="carte bloc depart"><div class="lab">Placez-vous devant la <em>· Go and stand at</em></div><div class="gros-num"><small>TABLE</small>' + maTable + '</div>' +
-        bi('Attendez le signal, puis scannez le QR code de la table.', 'Wait for the signal, then scan the table\'s QR code.') + '</div>';
-      cadre(corps, true); return actions({});
-    }
-    corps += '<div class="carte bloc" style="display:flex;justify-content:space-between;align-items:center"><div class="lab">Manche ' + r + '/7 <em>· Round</em></div><div class="gros-temps" data-temps>' + mmss(restant()) + '</div></div>';
-    if (fait) corps += '<div class="carte bloc"><p class="note-ok">✓ Épreuve terminée. Au signal, passez à la table suivante.<br>Done. At the signal, move on to the next table.</p></div>';
-    else corps += bouton('scanner', 'Scanner le QR de la table', 'Scan the table QR') + '<button class="lien" data-a="ouvrir" data-t="' + maTable + '">Le scan ne marche pas ? · Scan not working?</button>';
-    var nbI = Object.keys(t.res).length;
     corps += '<div class="carte bloc" style="display:flex;justify-content:space-between;align-items:center"><div class="lab">Vos gouttes <em>· Your drops</em></div><div class="total" style="font-size:30px">' + goutte(true) + totalEq(t) + '</div></div>';
-    corps += '<div class="duo">' + bouton('indices', 'Mes indices (' + nbI + ')', 'My clues', 'sec') + bouton('regles', 'Règles', 'Rules', 'sec') + '</div>';
+    corps += '<div class="duo">' + bouton('indices', 'Indices (' + Object.keys(t.res).length + ')', 'Clues', 'sec') + bouton('regles', 'Règles', 'Rules', 'sec') + '</div>';
     cadre(corps, true);
     actions({ ouvrir: function (bt) { tableOuverte = +bt.dataset.t; forceTable = false; ecran = 'epreuve'; rendu(); } });
+    var v = document.getElementById('viseur'); if (v) window.Scanner.ouvrir(allerTable, v);
   }
 
   function ecranRegles() {
@@ -321,30 +332,33 @@ function vueEquipe() {
   /* ---------------- épreuve ---------------- */
   function enteteEpreuve(table) {
     var e = E[table];
-    return '<div class="eyebrow">Épreuve ' + table + ' <em>· Trial ' + table + '</em><span class="mini-temps" data-temps>' + (S.g.round ? mmss(restant()) : '') + '</span></div><h1>' + esc(e.fr) + '</h1><div class="h1en">' + esc(e.en) + '</div>';
+    return '<div class="eyebrow">Épreuve ' + table + ' <em>· Trial ' + table + '</em><span class="mini-temps"' + (CHRONO ? ' data-temps>' + mmss(restant()) : '>') + '</span></div><h1>' + esc(e.fr) + '</h1><div class="h1en">' + esc(e.en) + '</div>';
   }
   function ecranEpreuve() {
     var table = tableOuverte, e = E[table], t = equipe(ID);
     if (!e) { ecran = 'hub'; return rendu(); }
+    P = prog(table); P.table = table;
     if (t.res[table] && !P.enCours) return ecranRecompense(table);
-    if (!S.g.round && ID !== TEST && !P.enCours) return cadre(enteteEpreuve(table) + '<div class="carte bloc">' + bi('Le jeu n\'a pas encore commencé : attendez le signal de la sourcière, puis scannez à nouveau.', 'The game hasn\'t started yet: wait for the water witch\'s signal, then scan again.') + '</div>' + bouton('hub', 'Retour', 'Back', 'sec'), true), actions({});
-    var attendue = S.g.round && ID !== TEST ? tablePour(ID, S.g.round) : null;
-    if (attendue && attendue !== table && !forceTable && !P.enCours) {
-      return cadre(enteteEpreuve(table) + '<div class="alerte">Selon la rotation, votre table est la <b>table ' + attendue + '</b> (' + esc(E[attendue].fr) + ').<br>The rotation says your table is <b>table ' + attendue + '</b>.</div>' +
-        bouton('forcer', 'Jouer quand même ici', 'Play here anyway', 'sec') + bouton('allerA', 'Aller à la table ' + attendue, 'Go to table ' + attendue, '', 'data-t="' + attendue + '"'), true), actions({
-        forcer: function () { forceTable = true; rendu(); },
-        allerA: function (bt) { tableOuverte = +bt.dataset.t; rendu(); }
+    var attendue = ID !== TEST ? prochaine(t) : null;
+    if (attendue && attendue !== table && !forceTable && !P.t0) {
+      return cadre(enteteEpreuve(table) + '<div class="alerte">Votre table est la <b>table ' + attendue + '</b> (' + esc(E[attendue].fr) + ').<br>Your table is <b>table ' + attendue + '</b>.</div>' +
+        bouton('forcer', 'Jouer quand même ici', 'Play here anyway', 'sec') + bouton('hub', 'Retour à la table ' + attendue, 'Back to table ' + attendue), true), actions({
+        forcer: function () { forceTable = true; rendu(); }
       });
     }
-    P = prog(table); P.table = table;
-    if (!P.debut) { P = { table: table, debut: true }; }
+    if (!P.t0) { // consignes données à l'oral : l'équipe lance elle-même son chrono
+      CHRONO = null;
+      cadre(intro(table, e) + bouton('demarrer', 'Démarrer l\'épreuve', 'Start the trial') + '<p class="bareme" style="text-align:center">Le chrono de ' + C.evenement.dureeMancheMin + ' minutes démarre au clic · The ' + C.evenement.dureeMancheMin + '-minute timer starts on tap</p>', true);
+      return actions({ demarrer: function () { P = { table: table, debut: true, t0: maintenant() }; sauverP(); rendu(); } });
+    }
+    CHRONO = P.t0 + C.evenement.dureeMancheMin * 60000;
     ({ mimes: jeuMimes, animateur: jeuAnimateur, code: jeuCode, sonore: jeuSonore, aromes: jeuAromes })[e.type](table, e);
   }
   var MEDAILLE = '<svg viewBox="0 0 54 54" width="54" height="54" fill="none" stroke="#f68f7c" stroke-linecap="round" stroke-linejoin="round"><circle cx="27" cy="27" r="26" stroke-width="1.2"/><circle cx="27" cy="27" r="22.5" stroke-width=".6" opacity=".5"/><path d="M17 13 L27 27 L37 13" stroke-width="1.8"/><path d="M27 27 L27 33" stroke-width="1.8"/><path d="M27 35.2 c0 0 -2.2 2.6 -2.2 4 a2.2 2.2 0 0 0 4.4 0 c0 -1.4 -2.2 -4 -2.2 -4z" fill="#f68f7c" stroke="none"/></svg>';
   function anneau() {
-    var tot = C.evenement.dureeMancheMin * 60000, r = S.g.round ? restant() : tot;
-    return '<div class="anneau"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="47" stroke="rgba(224,244,230,.15)" stroke-width="5" fill="none"/><circle data-ring cx="52" cy="52" r="47" stroke="#f68f7c" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="' + (295.3 * Math.min(1, r / tot)).toFixed(1) + ' 295.3" transform="rotate(-90 52 52)"/></svg>' +
-      '<div class="t"><b data-temps>' + mmss(r) + '</b><small>sur / of ' + C.evenement.dureeMancheMin + ':00</small></div></div>';
+    var tot = C.evenement.dureeMancheMin * 60000, r = CHRONO ? restant() : tot;
+    return '<div class="anneau"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="47" stroke="rgba(224,244,230,.15)" stroke-width="5" fill="none"/><circle ' + (CHRONO ? 'data-ring ' : '') + 'cx="52" cy="52" r="47" stroke="#f68f7c" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="' + (295.3 * Math.min(1, r / tot)).toFixed(1) + ' 295.3" transform="rotate(-90 52 52)"/></svg>' +
+      '<div class="t"><b' + (CHRONO ? ' data-temps' : '') + '>' + mmss(r) + '</b><small>sur / of ' + C.evenement.dureeMancheMin + ':00</small></div></div>';
   }
   function carteGouttes(table, e) {
     var r = equipe(ID).res[table], g = r ? r.gouttes : (P.enCours ? 1 : 0), d = '';
@@ -367,7 +381,7 @@ function vueEquipe() {
     api('api_resultat', ID, table, { gouttes: g, score: score, max: max }).then(appliquer, function (er) { erreur(er); setTimeout(function () { api('api_resultat', ID, table, { gouttes: g, score: score, max: max }).then(appliquer, erreur); }, 3000); });
   }
   function boutonFinTemps() {
-    return restant() <= 0 && S.g.round ? '<div class="alerte">Temps écoulé ! · Time\'s up!</div>' + bouton('finir', 'Terminer maintenant', 'Finish now', 'vert') : '';
+    return restant() <= 0 && CHRONO ? '<div class="alerte">Temps écoulé ! · Time\'s up!</div>' + bouton('finir', 'Terminer maintenant', 'Finish now', 'vert') : '';
   }
   function majEpreuveDistante() {
     var e = E[P.table];
@@ -376,20 +390,28 @@ function vueEquipe() {
 
   function ecranRecompense(table, anim) {
     var e = E[table], t = equipe(ID), r = t.res[table], g = r ? r.gouttes : 1, d = '';
+    CHRONO = null; P.enCours = false; ecran = 'recompense';
     for (var i = 0; i < 3; i++) d += goutte(i < g, anim ? 'pop' : '').replace('class="pop"', 'class="pop" style="animation-delay:' + (i * .25) + 's"');
     var titre = g === 3 ? ['Bravo !', 'Well done!'] : g === 2 ? ['Bien joué !', 'Nice work!'] : ['Merci d\'avoir joué !', 'Thanks for playing!'];
     cadre(enteteEpreuve(table) + '<div class="carte bloc recomp"><h1>' + titre[0] + '</h1><div class="h1en">' + titre[1] + '</div><div class="gouttes">' + d + '</div>' +
       '<div class="lab">' + g + ' goutte' + (g > 1 ? 's' : '') + ' <em>· ' + g + ' drop' + (g > 1 ? 's' : '') + '</em>' + (r && r.max ? ' · ' + r.score + '/' + r.max : '') + '</div></div>' +
       '<div class="carte engag"><div class="lab">Engagement Waterair <em>· Waterair commitment</em></div><div style="margin-top:8px">' + bi(e.engagementFr, e.engagementEn) + '</div></div>' +
-      carteIndice(table) + '<p class="note-ok">Indice ajouté à « Mes indices » · Clue saved in “My clues”</p>' +
-      bouton('hub', 'Retour', 'Back'), true);
+      bouton('reveler', 'Fin de l\'épreuve, révélez-moi l\'indice', 'Reveal the clue'), true);
+    actions({ reveler: function () { ecranRevelation(table); } });
+  }
+  function ecranRevelation(table) {
+    ecran = 'revelation';
+    var n = prochaine(equipe(ID));
+    cadre('<div class="eyebrow">Épreuve ' + table + ' <em>· Trial ' + table + '</em></div><h1>Votre indice</h1><div class="h1en">Your clue</div>' +
+      '<div class="revele">' + carteIndice(table) + '</div><p class="note-ok">Indice rangé dans « Indices » · Clue saved in “Clues”</p>' +
+      bouton('hub', n ? 'Prochaine épreuve' : 'Terminé', n ? 'Next trial' : 'Done'), true);
     actions({});
   }
 
   /* ---- mimes ---- */
   function jeuMimes(table, e) {
     var t = equipe(ID), joueurs = t.joueurs.length ? t.joueurs : [{ n: 'Joueur', l: 'fr' }];
-    if (!P.mots) { var dep = (ID - 1) % C.mimes.length; P.mots = []; for (var k = 0; k < 5; k++) P.mots.push((dep + k) % C.mimes.length); P.i = 0; P.ok = 0; P.essais = 0; P.etape = 'intro'; }
+    if (!P.mots) { var dep = (ID - 1) % C.mimes.length; P.mots = []; for (var k = 0; k < 5; k++) P.mots.push((dep + k) % C.mimes.length); P.i = 0; P.ok = 0; P.essais = 0; P.etape = 'appel'; }
     P.enCours = P.etape !== 'intro'; sauverP();
     var j = joueurs[P.i % joueurs.length], m = C.mimes[P.mots[P.i]], corps = '';
     var lj = (j.l === 'en' && C.languesPrevues && C.languesPrevues[j.n] === 'de') ? 'de' : j.l;
@@ -399,7 +421,7 @@ function vueEquipe() {
       corps = enteteEpreuve(table) + '<p class="bareme">Mime ' + (P.i + 1) + '/5 · ' + P.ok + ' trouvé' + (P.ok > 1 ? 's' : '') + '</p>' +
         '<div class="carte-mot" id="cm"><div class="in"><div class="face av"><div class="appel">' + esc(j.n) + ({ en: ', your turn!', de: ', du bist dran!' }[lj] || ', à toi !') + '</div>' +
         '<p class="bareme" style="margin-top:14px">' + ({ en: 'Tap to see your word. 10 seconds, then it disappears. Don\'t show it to the others!', de: 'Tippe, um dein Wort zu sehen. 10 Sekunden, dann verschwindet es. Zeig es den anderen nicht!' }[lj] || 'Touche pour voir ton mot. 10 secondes, puis il disparaît. Ne le montre pas aux autres !') + '</p></div>' +
-        '<div class="face ar"><b>' + esc(lj === 'de' ? (m.de || m.en) : lj === 'en' ? m.en : m.fr) + '</b><div class="compte"><i id="cpt"></i></div></div></div></div>' + boutonFinTemps();
+        '<div class="face ar">' + window.picto(m.picto) + '<b>' + esc(lj === 'de' ? (m.de || m.en) : lj === 'en' ? m.en : m.fr) + '</b><div class="compte"><i id="cpt"></i></div></div></div></div>' + boutonFinTemps();
     } else if (P.etape === 'devine') {
       corps = enteteEpreuve(table) + '<p class="bareme">Mime ' + (P.i + 1) + '/5 · ' + esc(j.n) + ' mime · is acting</p>' +
         '<div class="carte bloc">' + bi('Mimez ! Les autres devinent et écrivent leur réponse.', 'Act it out! The others guess and type their answer.') +
@@ -408,7 +430,7 @@ function vueEquipe() {
         bouton('valider', 'Valider', 'Submit') + '<button class="lien" data-a="passer">Passer · Skip</button>' + boutonFinTemps();
     } else if (P.etape === 'info') {
       corps = enteteEpreuve(table) + '<div class="carte bloc recomp"><h1 style="font-size:26px">' + (P.dernier ? 'Trouvé !' : 'Raté…') + '</h1><div class="h1en">' + (P.dernier ? 'Got it!' : 'Missed…') + '</div>' +
-        '<p class="p-fr" style="margin-top:12px"><b>' + esc(m.fr) + '</b></p><p class="p-en" style="margin-top:2px"><b>' + esc(m.en) + '</b></p></div>' +
+        window.picto(m.picto, 'picto petit') + '<p class="p-fr" style="margin-top:12px"><b>' + esc(m.fr) + '</b></p><p class="p-en" style="margin-top:2px"><b>' + esc(m.en) + '</b></p></div>' +
         '<div class="carte engag"><div class="lab">L\'eau en chiffres <em>· Water facts</em></div><div style="margin-top:8px">' + bi(m.infoFr, m.infoEn) + '</div></div>' +
         (P.i < 4 ? bouton('suivant', 'Mime suivant', 'Next mime') : bouton('fin', 'Voir le résultat', 'See the result'));
     }
@@ -471,7 +493,7 @@ function vueEquipe() {
   function chargerSon(f, url) { return Promise.resolve(url || ('sons/' + f + '.mp3')); }
   var audio = null;
   function jeuSonore(table, e) {
-    if (P.i == null) { P.i = 0; P.ok = 0; P.etape = 'intro'; }
+    if (P.i == null) { P.i = 0; P.ok = 0; P.etape = 'ecoute'; }
     P.enCours = P.etape !== 'intro'; sauverP();
     var p = e.pistes[P.i], ordre = melange(p.fr, P.i + 3), corps;
     if (P.etape === 'intro') corps = intro(table, e) + bouton('go', 'Commencer', 'Start') + '<button class="lien" data-a="indices">Mes indices · My clues</button>';
@@ -584,12 +606,12 @@ function vueEquipe() {
   /* ---------------- actions communes ---------------- */
   function actions(sup) {
     var base = {
-      hub: function () { P = {}; ecran = 'hub'; tableOuverte = null; tic = function () {}; if (audio) audio.pause(); rendu(); },
+      hub: function () { P = {}; CHRONO = null; ecran = 'hub'; tableOuverte = null; tic = function () {}; if (audio) audio.pause(); rendu(); },
       indices: function () { ecran = 'indices'; rendu(); },
       regles: function () { ecran = 'regles'; rendu(); },
       choisir: function (bt) { ID = +bt.dataset.i; ls('eq', ID); rendu(); },
       changer: function () { ID = null; ls('eq', null); rendu(); },
-      scanner: function () { window.Scanner.ouvrir(allerTable); },
+      scanner: function () { var v = window.Scanner.actif(); if (v && v.integre) return v.el.scrollIntoView({ behavior: 'smooth', block: 'center' }); window.Scanner.ouvrir(allerTable); },
       ecouter: function (bt) { chargerSon(bt.dataset.f).then(function (s) { new Audio(s).play().catch(function () { toast('Son non disponible · Sound unavailable'); }); }); }
     };
     for (var k in sup) base[k] = sup[k];
@@ -687,7 +709,8 @@ function vueStaff() {
 
   function ongletTable() {
     var e = E[maTable], r = S.g.round, attendue = null;
-    for (var i = 1; i <= NB; i++) if (tablePour(i, r || 1) === maTable) attendue = i;
+    for (var i = 1; i <= NB; i++) if (equipe(i) && prochaineDe(equipe(i)) === maTable) attendue = i;
+    if (!attendue) for (var i2 = 1; i2 <= NB; i2++) if (tablePour(i2, r || 1) === maTable) attendue = i2;
     if (choixEq == null || choixEq.r !== r || choixEq.t !== maTable) choixEq = { id: attendue, r: r, t: maTable }, valeur = 0;
     var t = equipe(choixEq.id), deja = t.res[maTable];
     var tabs = '<div class="rang">' + [2, 5, 7].map(function (n) { return '<button class="mini ' + (n === maTable ? 'on' : '') + '" data-tb="' + n + '">Table ' + n + ' · ' + esc(E[n].animateur) + '</button>'; }).join('') + '</div>';

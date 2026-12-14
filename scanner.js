@@ -56,17 +56,19 @@
     });
   }
 
-  function ouvrir(surTable) {
+  /* conteneur fourni : viseur intégré dans la page (« Scannez ici »), sinon plein écran */
+  function ouvrir(surTable, conteneur) {
     if (ouvert) return;
-    document.querySelectorAll('video, audio').forEach(function (m) { try { m.pause(); } catch (e) {} });
+    document.querySelectorAll('audio').forEach(function (m) { try { m.pause(); } catch (e) {} });
+    var integre = !!conteneur;
     var fond = document.createElement('div');
-    fond.className = 'scanner';
+    fond.className = integre ? 'scanner-integre' : 'scanner';
     fond.innerHTML =
-      '<div class="scanner-cadre"><video playsinline muted autoplay></video><div class="scanner-viseur"></div></div>' +
-      '<p class="scanner-consigne">Visez le QR code de la table<br><span class="en">Aim at the table\'s QR code</span></p>' +
+      '<div class="scanner-cadre"><video playsinline muted autoplay></video><div class="scanner-viseur"></div>' + (integre ? '<div class="scanner-ici">Scannez ici · <span class="en">Scan here</span></div>' : '') + '</div>' +
+      (integre ? '' : '<p class="scanner-consigne">Visez le QR code de la table<br><span class="en">Aim at the table\'s QR code</span></p>') +
       '<p class="scanner-erreur" hidden></p>' +
-      '<button class="btn sec scanner-fermer">Annuler<span class="sep"></span>Cancel</button>';
-    document.body.appendChild(fond);
+      (integre ? '<button class="btn sec scanner-relancer" hidden>Activer la caméra<span class="sep"></span>Turn on camera</button>' : '<button class="btn sec scanner-fermer">Annuler<span class="sep"></span>Cancel</button>');
+    (conteneur || document.body).appendChild(fond);
     var video = fond.querySelector('video'), consigne = fond.querySelector('.scanner-consigne'), erreur = fond.querySelector('.scanner-erreur');
     var flux = null, actif = true, minuteur = null, dernierRefus = 0;
 
@@ -75,12 +77,12 @@
       if (flux) flux.getTracks().forEach(function (t) { t.stop(); });
       fond.remove(); document.removeEventListener('visibilitychange', vis); ouvert = null;
     }
-    function vis() { if (document.hidden) fermer(); }
+    function vis() { if (document.hidden) { fermer(); if (integre && conteneur.isConnected) { var r = function () { if (!document.hidden) { document.removeEventListener('visibilitychange', r); ouvrir(surTable, conteneur); } }; document.addEventListener('visibilitychange', r); } } }
     function trouve(n) { if (navigator.vibrate) navigator.vibrate(60); fermer(); surTable(n); }
-    function dire(t) { erreur.textContent = t; erreur.hidden = false; }
+    function dire(t) { erreur.textContent = t; erreur.hidden = false; var rl = fond.querySelector('.scanner-relancer'); if (rl) { rl.hidden = false; rl.onclick = function () { fermer(); ouvrir(surTable, conteneur); }; } }
     document.addEventListener('visibilitychange', vis);
-    ouvert = { fermer: fermer };
-    fond.querySelector('.scanner-fermer').onclick = fermer;
+    ouvert = { fermer: fermer, integre: integre, el: fond };
+    if (!integre) fond.querySelector('.scanner-fermer').onclick = fermer;
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       consigne.hidden = true; fond.querySelector('.scanner-cadre').hidden = true;
@@ -112,5 +114,7 @@
                  : 'La caméra ne répond pas : prévenez un animateur. · Camera not responding: please ask a host.');
     });
   }
-  window.Scanner = { ouvrir: ouvrir, tableDepuis: tableDepuis };
+  window.Scanner = { ouvrir: ouvrir, tableDepuis: tableDepuis,
+    fermer: function () { if (ouvert) ouvert.fermer(); },
+    actif: function () { return ouvert; } };
 })();

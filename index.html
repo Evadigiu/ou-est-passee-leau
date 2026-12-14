@@ -276,14 +276,31 @@ h1{font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-s
 .gros-num{font-family:var(--titre);font-weight:700;font-size:130px;line-height:1;color:var(--corail-clair);margin:10px 0 14px;text-shadow:0 4px 24px rgba(0,0,0,.4)}
 .gros-num small{display:block;font-size:20px;letter-spacing:8px;color:var(--menthe);font-weight:500;margin-bottom:4px}
 .depart .p-fr,.depart .p-en{text-align:center}
+
+/* viseur intégré « Scannez ici » */
+.viseur-zone{margin:16px auto 0}
+.scanner-integre{display:flex;flex-direction:column;align-items:center;gap:10px}
+.scanner-integre .scanner-cadre{width:min(70vw,300px);border:2px solid rgba(246,143,124,.55);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.scanner-ici{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:800 12px Mulish,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.scanner-ici .en{color:var(--menthe)}
+.scanner-integre .btn{margin-top:4px}
+.scanner-relancer[hidden],.scanner-erreur[hidden]{display:none}
+/* pictos des mimes */
+.picto{width:64px;height:64px;color:var(--corail);display:block;margin:0 auto 10px}
+.picto.petit{width:44px;height:44px;margin:12px auto 0}
+/* révélation de l'indice */
+.revele{animation:revele 1.1s cubic-bezier(.2,.8,.2,1) both}
+.revele>*{font-size:1.12em;box-shadow:0 0 0 1px rgba(246,143,124,.5),0 0 40px rgba(246,143,124,.35)}
+@keyframes revele{0%{opacity:0;transform:scale(.6) rotate(-4deg);filter:blur(14px)}60%{opacity:1;filter:blur(0)}80%{transform:scale(1.04) rotate(.5deg)}100%{transform:none}}
 </style>
 </head>
 <body>
 <div id="fond"></div>
 <div id="app"></div>
-<script src="contenu.js?v=12140951"></script>
+<script src="contenu.js?v=12141110"></script>
 <script src="bibli.js?v=12140951"></script>
-<script src="scanner.js?v=12140951"></script>
-<script src="app.js?v=12140951"></script>
+<script src="pictos.js?v=1"></script>
+<script src="scanner.js?v=12141110"></script>
+<script src="app.js?v=12141125"></script>
 </body>
 </html>
