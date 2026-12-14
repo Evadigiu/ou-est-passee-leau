@@ -26,7 +26,8 @@ window.C = {
     ["Dominique", "Peggy", "Francesco", "Harald", "Peter"],
     ["Lydia", "Norah", "Fabio", "Gundula"],
     ["David", "Frédéric", "Raimund", "Alex"],
-    ["Laurine", "Issam", "Zoya", "Kim"]
+    ["Laurine", "Issam", "Zoya", "Kim"],
+    ["Eva", "Servan", "Perrine", "Test EN", "Test DE"] // 8 = équipe test (hors écran géant, classement et défi)
   ],
 
   /* Langue de chaque joueur, pré-remplie à l'inscription (modifiable). Absent = FR.
@@ -35,7 +36,8 @@ window.C = {
     Antoine: "fr", Vlad: "fr", Francesco: "fr", Fabio: "fr",
     Alex: "en", Zoran: "en", Kim: "en", Reni: "en", Peter: "en", Rocio: "en",
     Colin: "en", Gundula: "en", Raimund: "en", Harald: "en", Zoya: "en",
-    "Ágnes": "de", "János": "de"
+    "Ágnes": "de", "János": "de",
+    "Test EN": "en", "Test DE": "de"
   },
 
   /* ----------------------------- LES 7 TABLES ----------------------------- */

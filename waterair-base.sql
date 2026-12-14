@@ -9,7 +9,7 @@ create table if not exists wa_jeu (
   etat jsonb not null default '{"phase":"accueil","round":0,"roundEnd":0,"pausedLeft":null,"script":"brief","ligne":-1,"v":0}'
 );
 create table if not exists wa_equipes (
-  id int primary key check (id between 1 and 7),
+  id int primary key check (id between 1 and 8),  -- 8 = équipe test
   nom text not null default '',
   joueurs jsonb not null default '[]',
   inscrite boolean not null default false,
@@ -33,7 +33,7 @@ alter table wa_resultats enable row level security;
 alter table wa_config enable row level security;   -- aucune policy : illisible depuis le site
 
 insert into wa_jeu (id) values (1) on conflict do nothing;
-insert into wa_equipes (id) select g from generate_series(1, 7) g on conflict do nothing;
+insert into wa_equipes (id) select g from generate_series(1, 8) g on conflict do nothing;
 
 -- ----------------------------- lecture -----------------------------
 create or replace function wa_etat() returns json language sql security definer set search_path = public as $$

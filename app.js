@@ -9,7 +9,8 @@ var DEMO_PIN = '1612';
 function demoCharger() {
   var d; try { d = JSON.parse(localStorage.getItem('wa_demo')); } catch (e) {}
   if (!d) { d = { g: { phase: 'accueil', round: 0, roundEnd: 0, pausedLeft: null, script: 'brief', ligne: -1, v: 0 }, equipes: [] };
-    for (var i = 1; i <= 7; i++) d.equipes.push({ id: i, nom: '', joueurs: [], inscrite: false, res: {}, fin: null, ajust: 0 }); }
+    }
+  for (var i = d.equipes.length + 1; i <= 8; i++) d.equipes.push({ id: i, nom: '', joueurs: [], inscrite: false, res: {}, fin: null, ajust: 0 });
   return d;
 }
 function demoSauver(d) { try { localStorage.setItem('wa_demo', JSON.stringify(d)); } catch (e) {} }
@@ -42,7 +43,7 @@ var PARAMS = Object.fromEntries(new URLSearchParams(location.search));
 var URL_APP = "https://jeu.pomelolab.fr/";
 (function () {
 'use strict';
-var E = C.epreuves, NB = 7;
+var E = C.epreuves, NB = 7, TEST = 8; // l'équipe 8 est l'équipe test : hors écran géant, classement et défi
 var VUE = PARAMS.v || 'equipe';
 var S = null, OFFSET = 0, SIG = '';
 var $app = document.getElementById('app');
@@ -86,7 +87,8 @@ function maintenant() { return Date.now() + OFFSET; }
 function restant() { if (!S) return 0; var g = S.g; if (g.pausedLeft != null) return g.pausedLeft; return Math.max(0, g.roundEnd - maintenant()); }
 function mmss(ms) { var s = Math.ceil(ms / 1000), m = Math.floor(s / 60); s = s % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
 function tablePour(eq, manche) { return ((eq - 1) + (Math.max(1, manche) - 1)) % NB + 1; }
-function equipe(id) { return S && S.equipes[id - 1]; }
+function equipe(id) { return S && S.toutes.filter(function (t) { return t.id === +id; })[0]; }
+function nomCourt(id) { return id === TEST ? 'Test' : 'Groupe ' + id; }
 function nomEq(t) { return t && t.nom ? t.nom : 'Équipe ' + (t ? t.id : ''); }
 function totalEq(t) {
   var n = t.ajust || 0;
@@ -153,6 +155,7 @@ var rendu = function () {};
 function appliquer(st) {
   if (!st) return;
   S = st; OFFSET = st.now - Date.now();
+  S.toutes = st.equipes || []; S.equipes = S.toutes.filter(function (t) { return t.id <= NB; }); // le jeu réel ne voit que les 7 équipes
   var sig = JSON.stringify([st.g, st.equipes]);
   if (sig !== SIG) { SIG = sig; rendu(true); }
 }
@@ -194,7 +197,7 @@ function vueEquipe() {
     if (avecEq && t) {
       var faits = 0, bar = '';
       for (var i = 1; i <= NB; i++) { var ok = !!t.res[i]; bar += '<b class="' + (ok ? 'ok' : (ecran === 'epreuve' && tableOuverte === i ? 'ici' : '')) + '"></b>'; }
-      h += '<div class="ligne-eq"><div class="chip"><i></i><span>Équipe ' + t.id + (t.nom ? ' · ' + esc(t.nom) : '') + '</span></div><button class="scan-mini" data-a="scanner" aria-label="Scanner le QR code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>QR</button></div><div class="barre">' + bar + '</div>';
+      h += '<div class="ligne-eq"><div class="chip"><i></i><span>' + nomCourt(t.id) + (t.nom ? ' · ' + esc(t.nom) : '') + '</span></div><button class="scan-mini" data-a="scanner" aria-label="Scanner le QR code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>QR</button></div><div class="barre">' + bar + '</div>';
     }
     $app.innerHTML = '<div class="tel">' + h + corps + '<div class="pied">' + esc(C.evenement.titreFr) + ' · ' + esc(C.evenement.titreEn) + '</div></div>';
   }
@@ -217,40 +220,45 @@ function vueEquipe() {
     return ecranHub();
   };
 
+  function prevus(id) { return (C.equipesPrevues && C.equipesPrevues[id - 1]) || []; }
   function ecranChoix() {
     var b = '';
-    for (var i = 1; i <= NB; i++) { var t = equipe(i); b += '<button data-a="choisir" data-i="' + i + '"><b>Équipe ' + i + '</b><small>' + (t.inscrite ? esc(t.nom || 'inscrite') + ' · reprendre' : 'libre · free') + '</small></button>'; }
+    for (var i = 1; i <= NB + 1; i++) {
+      var t = equipe(i); if (!t) continue; // équipe test absente tant que la mise à jour SQL n'est pas faite
+      b += '<button data-a="choisir" data-i="' + i + '"' + (i === TEST ? ' class="test"' : '') + '><b>' + (i === TEST ? 'Équipe test' : 'Groupe ' + i) + '</b><small>' + (t.inscrite ? esc(t.nom || '') + ' · reprendre · resume' : esc(prevus(i).join(', '))) + '</small></button>';
+    }
     cadre('<div class="eyebrow">L\'enquête · <em>The investigation</em></div><h1>' + esc(C.evenement.titreFr) + '</h1><div class="h1en">' + esc(C.evenement.titreEn) + '</div>' +
-      lacSvg('lac-baisse').replace('class="lac ', 'class="lac lac-mini ') +
-      '<div class="carte bloc">' + bi('Le capitaine choisit le numéro de votre équipe, affiché à l\'écran.', 'The captain picks your team number, shown on the screen.') + '</div>' +
-      '<div class="grille-eq">' + b + '</div>');
+      '<div class="carte bloc">' + bi('Choisissez votre groupe.', 'Choose your group.') + '</div>' +
+      '<div class="grille-eq liste">' + b + '</div>');
     actions({});
   }
 
   function ecranInscription() {
-    var prevus = (C.equipesPrevues && C.equipesPrevues[ID - 1]) || [];
-    var t = equipe(ID), brouillon = ls('insc' + ID) || { nom: t.nom || '', j: prevus.map(function (n) { var l = (C.languesPrevues && C.languesPrevues[n]) || 'fr'; return { n: n, l: l === 'fr' ? 'fr' : 'en' }; }) };
-    while (brouillon.j.length < 5) brouillon.j.push({ n: '', l: 'fr' });
-    var lignes = brouillon.j.map(function (j, k) {
-      return '<div class="joueur"><input class="champ" data-j="' + k + '" placeholder="Prénom ' + (k + 1) + ' · First name" value="' + esc(j.n) + '" maxlength="24">' +
-        '<div class="bascule" data-k="' + k + '"><button class="fr ' + (j.l === 'fr' ? 'on' : '') + '" data-l="fr">FR</button><button class="en ' + (j.l === 'en' ? 'on' : '') + '" data-l="en">' + (C.languesPrevues && C.languesPrevues[j.n] === 'de' ? 'DE' : 'EN') + '</button></div></div>';
+    var t = equipe(ID), cle = 'appel' + ID;
+    var langue = function (n) { var l = C.languesPrevues && C.languesPrevues[n]; return l === 'en' || l === 'de' ? 'en' : 'fr'; };
+    var b = ls(cle) || { nom: t.nom || '', j: prevus(ID).map(function (n) { return { n: n, l: langue(n), p: false }; }) };
+    var etiquette = function (j) { return j.l === 'fr' ? 'FR' : (C.languesPrevues && C.languesPrevues[j.n] === 'de' ? 'DE' : 'EN'); };
+    var presents = b.j.filter(function (j) { return j.p; }).length;
+    var lignes = b.j.map(function (j, k) {
+      return '<div class="appel' + (j.p ? ' ok' : '') + '"><button class="nom" data-p="' + k + '"><i>' + (j.p ? '✓' : '') + '</i>' + esc(j.n) + '</button><button class="lg-j ' + j.l + '" data-lg="' + k + '" aria-label="Langue">' + etiquette(j) + '</button></div>';
     }).join('');
-    cadre('<div class="eyebrow">Équipe ' + ID + ' · <em>Team ' + ID + '</em></div><h1>Votre équipe</h1><div class="h1en">Your team</div>' +
-      '<div class="carte bloc"><div class="lab">Nom d\'équipe <em>· Team name</em></div><input class="champ" id="nom" style="margin-top:8px" maxlength="40" value="' + esc(brouillon.nom) + '" placeholder="Les Cascades…">' +
-      '<div class="lab" style="margin-top:16px">Joueurs et langue <em>· Players and language</em></div>' + lignes +
-      '<p class="bareme">Le téléphone parlera à chaque joueur dans sa langue. · The phone will speak to each player in their language.</p></div>' +
-      bouton('inscrire', 'C\'est parti', 'Let\'s go') + '<button class="lien" data-a="changer">Pas la bonne équipe ? · Wrong team?</button>');
-    function lire() {
-      var b = { nom: document.getElementById('nom').value, j: [] };
-      document.querySelectorAll('[data-j]').forEach(function (inp) { var k = +inp.dataset.j; var on = document.querySelector('.bascule[data-k="' + k + '"] .on'); b.j.push({ n: inp.value.trim(), l: on ? on.dataset.l : 'fr' }); });
-      ls('insc' + ID, b); return b;
-    }
-    $app.querySelectorAll('.bascule button').forEach(function (bt) { bt.onclick = function () { bt.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); }); bt.classList.add('on'); lire(); }; });
-    $app.querySelectorAll('input').forEach(function (i) { i.oninput = lire; });
+    cadre('<div class="eyebrow">' + (ID === TEST ? 'Équipe test' : 'Groupe ' + ID + ' · <em>Group ' + ID + '</em>') + '</div><h1>Faites l\'appel</h1><div class="h1en">Roll call</div>' +
+      '<div class="carte bloc"><div class="lab">Nom d\'équipe <em>· Team name</em></div><input class="champ" id="nom" style="margin-top:8px" maxlength="40" value="' + esc(b.nom) + '" placeholder="Les Cascades…"></div>' +
+      '<div class="carte bloc"><div class="lab">Touchez chaque prénom présent <em>· Tap each player who is here</em></div>' + lignes +
+      '<div class="ajout"><input class="champ" id="nouveau" maxlength="24" placeholder="+ Ajouter un joueur · Add a player"><button class="mini" data-a="ajouter">OK</button></div>' +
+      '<p class="bareme">' + presents + ' présent' + (presents > 1 ? 's' : '') + ' · ' + presents + ' here</p></div>' +
+      bouton('inscrire', 'Démarrer le jeu', 'Start the game') + '<button class="lien" data-a="changer">Pas le bon groupe ? · Wrong group?</button>');
+    var garder = function () { b.nom = document.getElementById('nom').value; ls(cle, b); };
+    document.getElementById('nom').oninput = garder;
+    $app.querySelectorAll('[data-p]').forEach(function (bt) { bt.onclick = function () { garder(); var j = b.j[+bt.dataset.p]; j.p = !j.p; ls(cle, b); ecranInscription(); }; });
+    $app.querySelectorAll('[data-lg]').forEach(function (bt) { bt.onclick = function () { garder(); var j = b.j[+bt.dataset.lg]; j.l = j.l === 'fr' ? 'en' : 'fr'; ls(cle, b); ecranInscription(); }; });
     actions({
+      ajouter: function () { garder(); var v = document.getElementById('nouveau').value.trim(); if (!v) return; b.j.push({ n: v, l: 'fr', p: true }); ls(cle, b); ecranInscription(); },
       inscrire: function (bt) {
-        var b = lire(), j = b.j.filter(function (x) { return x.n; });
-        if (!b.nom.trim() || j.length < 2) return toast('Nom d\'équipe et prénoms · Team name and names');
+        garder();
+        var j = b.j.filter(function (x) { return x.p; }).map(function (x) { return { n: x.n, l: x.l }; });
+        if (!b.nom.trim()) return toast('Choisissez un nom d\'équipe · Pick a team name');
+        if (j.length < 2) return toast('Au moins 2 joueurs présents · At least 2 players');
         bt.disabled = true;
         api('api_inscrire', ID, b.nom.trim(), j).then(function (st) { appliquer(st); ecran = tableOuverte ? 'epreuve' : 'hub'; rendu(); }, function (e) { bt.disabled = false; erreur(e); });
       }
@@ -264,15 +272,13 @@ function vueEquipe() {
       corps += '<div class="carte bloc">' + bi('Écoutez la sourcière…', 'Listen to the water witch…') + '</div>';
     }
     if (r === 0) {
-      corps += '<div class="carte bloc"><div class="lab">Bientôt <em>· Coming up</em></div><p class="p-fr" style="margin-top:8px">Votre première table : <b>Table ' + maTable + '</b> · ' + esc(e.fr) + '</p><p class="p-en">Your first table: <b>Table ' + maTable + '</b> · ' + esc(e.en) + '</p></div>';
-    } else {
-      corps += '<div class="duo"><div class="carte bloc" style="margin:0"><div class="lab">Manche <em>· Round</em></div><div class="gros-temps">' + r + '<small style="font-size:18px;color:var(--doux)">/7</small></div></div>' +
-        '<div class="carte bloc" style="margin:0"><div class="lab">Temps <em>· Time</em></div><div class="gros-temps" data-temps>' + mmss(restant()) + '</div></div></div>' +
-        '<div class="carte bloc"><div class="lab">Votre table <em>· Your table</em></div><div style="font-family:var(--titre);font-size:30px;color:var(--corail-clair);margin-top:6px">Table ' + maTable + '</div>' +
-        '<p class="p-fr" style="margin-top:4px">' + esc(e.fr) + '</p><p class="p-en" style="margin-top:2px">' + esc(e.en) + '</p>' +
-        (fait ? '<p class="note-ok">✓ Épreuve terminée · attendez le signal pour changer de table<br>Done · wait for the signal to switch tables</p>' : '') + '</div>' +
-        (fait ? '' : bouton('scanner', 'Scanner le QR de la table', 'Scan the table QR') + '<button class="lien" data-a="ouvrir" data-t="' + maTable + '">ou ouvrir l\'épreuve ' + maTable + ' directement · or open it directly</button>');
+      corps += '<div class="carte bloc depart"><div class="lab">Placez-vous devant la <em>· Go and stand at</em></div><div class="gros-num"><small>TABLE</small>' + maTable + '</div>' +
+        bi('Attendez le signal, puis scannez le QR code de la table.', 'Wait for the signal, then scan the table\'s QR code.') + '</div>';
+      cadre(corps, true); return actions({});
     }
+    corps += '<div class="carte bloc" style="display:flex;justify-content:space-between;align-items:center"><div class="lab">Manche ' + r + '/7 <em>· Round</em></div><div class="gros-temps" data-temps>' + mmss(restant()) + '</div></div>';
+    if (fait) corps += '<div class="carte bloc"><p class="note-ok">✓ Épreuve terminée. Au signal, passez à la table suivante.<br>Done. At the signal, move on to the next table.</p></div>';
+    else corps += bouton('scanner', 'Scanner le QR de la table', 'Scan the table QR') + '<button class="lien" data-a="ouvrir" data-t="' + maTable + '">Le scan ne marche pas ? · Scan not working?</button>';
     var nbI = Object.keys(t.res).length;
     corps += '<div class="carte bloc" style="display:flex;justify-content:space-between;align-items:center"><div class="lab">Vos gouttes <em>· Your drops</em></div><div class="total" style="font-size:30px">' + goutte(true) + totalEq(t) + '</div></div>';
     corps += '<div class="duo">' + bouton('indices', 'Mes indices (' + nbI + ')', 'My clues', 'sec') + bouton('regles', 'Règles', 'Rules', 'sec') + '</div>';
@@ -312,7 +318,8 @@ function vueEquipe() {
     var table = tableOuverte, e = E[table], t = equipe(ID);
     if (!e) { ecran = 'hub'; return rendu(); }
     if (t.res[table] && !P.enCours) return ecranRecompense(table);
-    var attendue = S.g.round ? tablePour(ID, S.g.round) : null;
+    if (!S.g.round && ID !== TEST && !P.enCours) return cadre(enteteEpreuve(table) + '<div class="carte bloc">' + bi('Le jeu n\'a pas encore commencé : attendez le signal de la sourcière, puis scannez à nouveau.', 'The game hasn\'t started yet: wait for the water witch\'s signal, then scan again.') + '</div>' + bouton('hub', 'Retour', 'Back', 'sec'), true), actions({});
+    var attendue = S.g.round && ID !== TEST ? tablePour(ID, S.g.round) : null;
     if (attendue && attendue !== table && !forceTable && !P.enCours) {
       return cadre(enteteEpreuve(table) + '<div class="alerte">Selon la rotation, votre table est la <b>table ' + attendue + '</b> (' + esc(E[attendue].fr) + ').<br>The rotation says your table is <b>table ' + attendue + '</b>.</div>' +
         bouton('forcer', 'Jouer quand même ici', 'Play here anyway', 'sec') + bouton('allerA', 'Aller à la table ' + attendue, 'Go to table ' + attendue, '', 'data-t="' + attendue + '"'), true), actions({
@@ -675,13 +682,13 @@ function vueStaff() {
     if (choixEq == null || choixEq.r !== r || choixEq.t !== maTable) choixEq = { id: attendue, r: r, t: maTable }, valeur = 0;
     var t = equipe(choixEq.id), deja = t.res[maTable];
     var tabs = '<div class="rang">' + [2, 5, 7].map(function (n) { return '<button class="mini ' + (n === maTable ? 'on' : '') + '" data-tb="' + n + '">Table ' + n + ' · ' + esc(E[n].animateur) + '</button>'; }).join('') + '</div>';
-    var eqs = '<div class="rang">' + S.equipes.map(function (x) { return '<button class="mini ' + (x.id === choixEq.id ? 'on' : '') + '" data-eq="' + x.id + '">' + x.id + (x.res[maTable] ? ' ✓' : '') + '</button>'; }).join('') + '</div>';
+    var eqs = '<div class="rang">' + S.toutes.map(function (x) { return '<button class="mini ' + (x.id === choixEq.id ? 'on' : '') + '" data-eq="' + x.id + '">' + (x.id === TEST ? 'Test' : x.id) + (x.res[maTable] ? ' ✓' : '') + '</button>'; }).join('') + '</div>';
     var saisie;
     if (e.saisie === 'ouinon') saisie = '<div class="duo">' + bouton('oui', 'Oui · 3 gouttes', '', 'vert') + bouton('non', 'Non · 1 goutte', '', 'sec') + '</div>';
     else saisie = '<div class="pas"><button data-a="moins">−</button><b id="val">' + valeur + '</b><button data-a="plus">+</button></div><p class="bareme" style="text-align:center">' + esc(e.saisieFr) + ' → <b id="gt">' + gouttesDe(maTable, valeur) + '</b> goutte(s)</p>' + bouton('envoyer', 'Valider le résultat');
     return tabs + '<div class="eyebrow">Table ' + maTable + ' · Manche ' + (r || '–') + '/7 <span class="mini-temps" data-temps>' + mmss(restant()) + '</span></div><h1 style="font-size:26px">' + esc(e.fr) + '</h1>' +
       '<div class="carte bloc"><div class="lab">Équipe à cette table <em>(rotation : ' + (attendue || '–') + ')</em></div>' + eqs +
-      '<div style="font-family:var(--titre);font-size:24px;color:var(--corail-clair);margin-top:12px">Équipe ' + t.id + (t.nom ? ' · ' + esc(t.nom) : '') + '</div>' +
+      '<div style="font-family:var(--titre);font-size:24px;color:var(--corail-clair);margin-top:12px">' + nomCourt(t.id) + (t.nom ? ' · ' + esc(t.nom) : '') + '</div>' +
       (deja ? '<p class="note-ok" style="text-align:left">Déjà saisi : ' + deja.gouttes + ' goutte(s)' + (deja.max ? ' (' + deja.score + '/' + deja.max + ')' : '') + '. Une nouvelle saisie remplace.</p>' : '') + saisie + '</div>' +
       '<div class="carte bloc"><div class="lab">Résultats de la table</div><table class="tableau"><tr><th>Éq.</th><th>Nom</th><th>Score</th><th>Gouttes</th></tr>' +
       S.equipes.map(function (x) { var rr = x.res[maTable]; return '<tr><td>' + x.id + '</td><td>' + esc(x.nom) + '</td><td>' + (rr && rr.max ? rr.score + '/' + rr.max : rr ? (rr.score ? 'oui' : 'non') : '–') + '</td><td>' + (rr ? rr.gouttes : '–') + '</td></tr>'; }).join('') + '</table></div>';

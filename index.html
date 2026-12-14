@@ -258,6 +258,24 @@ h1{font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-s
 .e-titre{text-transform:uppercase;font-weight:700}
 .e-titre-en{text-transform:uppercase;font-weight:600}
 .e-temps .big,.e-centre .gros{font-weight:700}
+
+/* appel de l'équipe */
+.grille-eq.liste{grid-template-columns:1fr}
+.grille-eq.liste small{font-size:12.5px;line-height:1.4}
+.grille-eq button.test{border-style:dashed;opacity:.85}
+.appel{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:9px}
+.appel .nom{display:flex;align-items:center;gap:12px;text-align:left;background:var(--chip);border:1px solid var(--trait);border-radius:12px;padding:13px 14px;font:700 17px Mulish,sans-serif;color:#fff;transition:background .15s}
+.appel .nom i{width:24px;height:24px;border-radius:50%;border:2px solid var(--trait);display:grid;place-items:center;font-style:normal;font-size:14px;flex:none}
+.appel.ok .nom{background:#2f7d4f;border-color:#5fbf86}
+.appel.ok .nom i{background:#e0f4e6;color:#1f5e3a;border-color:#e0f4e6}
+.lg-j{min-width:44px;border:1px solid var(--trait);border-radius:10px;background:transparent;font:800 11px Mulish;letter-spacing:1px;color:var(--doux)}
+.lg-j.fr{color:var(--corail)} .lg-j.en{color:var(--menthe)}
+.ajout{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.ajout .champ{font-size:14px}
+.depart{text-align:center}
+.gros-num{font-family:var(--titre);font-weight:700;font-size:130px;line-height:1;color:var(--corail-clair);margin:10px 0 14px;text-shadow:0 4px 24px rgba(0,0,0,.4)}
+.gros-num small{display:block;font-size:20px;letter-spacing:8px;color:var(--menthe);font-weight:500;margin-bottom:4px}
+.depart .p-fr,.depart .p-en{text-align:center}
 </style>
 </head>
 <body>
