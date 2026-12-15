@@ -129,7 +129,7 @@ function toast(t) { var d = document.createElement('div'); d.className = 'toast'
 function erreur(e) { toast('Réseau lent, on réessaie… · Retrying…'); console.error(e); }
 function qrSvg(texte) { var q = qrcode(0, 'M'); q.addData(texte); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
 function urlTable(n) { return URL_APP + (URL_APP.indexOf('?') < 0 ? '?' : '&') + 't=' + n; }
-function tete() { return '<div class="tete"><div class="client">' + esc(C.evenement.client) + '<span>Team building · ' + esc(C.evenement.date) + '</span></div><img src="' + IMG.logo + '" alt="POMELO"></div>'; }
+function tete() { return '<div class="tete"><img class="logo-client" src="waterair-logo.png" alt="Waterair"><img src="' + IMG.logo + '" alt="POMELO"></div>'; }
 function bi(fr, en) { return '<p class="p-fr"><span class="lg fr">FR</span>' + esc(fr) + '</p><p class="p-en"><span class="lg en">EN</span>' + esc(en) + '</p>'; }
 function bouton(act, fr, en, cls, attrs) { return '<button class="btn ' + (cls || '') + '" data-a="' + act + '" ' + (attrs || '') + '>' + esc(fr) + (en ? '<span class="sep"></span>' + esc(en) : '') + '</button>'; }
 
@@ -628,12 +628,12 @@ function vueEcran() {
   var dernierePhase = null;
   rendu = function () {
     if (!S) return;
-    var g = S.g, h = '<div class="ecran"><div class="haut"><div class="client">' + esc(C.evenement.client) + '<span>Team building · ' + esc(C.evenement.date) + '</span></div><img src="' + IMG.logo + '"></div>';
+    var g = S.g, h = '<div class="ecran"><div class="haut"><img class="logo-client" src="waterair-logo.png" alt="Waterair"><img src="' + IMG.logo + '"></div>';
     var ph = g.phase;
     if (ph === 'accueil') {
-      h += '<div class="e-accueil"><div class="zone-lac" data-m="baisse">' + lacSvg('lac-baisse') + '</div><div class="carte" style="padding:2.4em 2.6em"><div class="e-titre">' + esc(C.evenement.titreFr) + '</div><div class="e-titre-en">' + esc(C.evenement.titreEn) + '</div>' +
+      h += '<div class="e-accueil"><div class="zone-lac" data-m="baisse">' + lacSvg('lac-baisse') + '</div><div class="carte" style="padding:2.4em 2.6em"><img class="e-logo" src="waterair-logo.png" alt="Waterair"><div class="e-titre">' + esc(C.evenement.titreFr) + '</div><div class="e-titre-en">' + esc(C.evenement.titreEn) + '</div>' +
         '<div class="e-qr"><div class="qr">' + qrSvg(URL_APP) + '</div><p><span class="fr">Un téléphone par équipe :<br>scannez pour entrer dans l\'enquête</span><br><br><span class="en">One phone per team:<br>scan to join the investigation</span></p></div>' +
-        '<div class="carte e-wifi">Wifi : <b>' + esc(C.evenement.wifiReseau) + '</b> · Code : <b>' + esc(C.evenement.wifiCode) + '</b></div></div></div>';
+        (/PROVISOIRE/.test(C.evenement.wifiReseau + C.evenement.wifiCode) ? '' : '<div class="carte e-wifi">Wifi : <b>' + esc(C.evenement.wifiReseau) + '</b> · Code : <b>' + esc(C.evenement.wifiCode) + '</b></div>') + '</div></div>';
     } else if (ph === 'equipes') {
       h += '<div style="position:absolute;top:5em;left:3em"><div class="e-titre-en"><span class="fr">Formez vos équipes</span> · Form your teams</div></div><div class="e-equipes">';
       for (var i = 1; i <= NB; i++) {
