@@ -85,7 +85,7 @@
     if (!integre) fond.querySelector('.scanner-fermer').onclick = fermer;
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      consigne.hidden = true; fond.querySelector('.scanner-cadre').hidden = true;
+      if (consigne) consigne.hidden = true; fond.querySelector('.scanner-cadre').hidden = true;
       return dire('Caméra indisponible : prévenez un animateur. · Camera unavailable: please ask a host.');
     }
     var lecteur = preparerLecteur();
@@ -108,7 +108,7 @@
       }, function () { dire('Le scanner n\'a pas pu se charger : prévenez un animateur. · Please ask a host.'); });
     }).catch(function (err) {
       if (!actif) return;
-      fond.querySelector('.scanner-cadre').hidden = true; consigne.hidden = true;
+      fond.querySelector('.scanner-cadre').hidden = true; if (consigne) consigne.hidden = true;
       var refus = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
       dire(refus ? 'Accès à la caméra refusé : autorisez-le pour ce site dans les réglages du téléphone. · Camera access denied: allow it in your phone settings.'
                  : 'La caméra ne répond pas : prévenez un animateur. · Camera not responding: please ask a host.');
