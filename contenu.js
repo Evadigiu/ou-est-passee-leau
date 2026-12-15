@@ -99,6 +99,7 @@ window.C = {
       fr: "Le quiz sonore", en: "The sound quiz",
       consFr: "Écoutez 10 bruits d'eau. Montez le son du téléphone ! Pendant l'écoute et 10 secondes après, choisissez la bonne réponse parmi 4.",
       consEn: "Listen to 10 water sounds. Turn the phone volume up! While listening and for 10 seconds after, pick the right answer out of 4.",
+      /* audioUnique : nom du fichier unique dans sons/ (ex. "quiz") + t (secondes) sur chaque piste = début du silence de réponse. Sans t : un mp3 par son. */
       bareme: [5, 7], max: 10, voteSec: 10, sonSec: 30,
       baremeFr: "1 goutte : jeu commencé · 2 gouttes : 5/10 · 3 gouttes : 7/10",
       baremeEn: "1 drop: game started · 2 drops: 5/10 · 3 drops: 7/10",

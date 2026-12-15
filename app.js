@@ -493,7 +493,53 @@ function vueEquipe() {
   /* ---- quiz sonore ---- */
   function chargerSon(f, url) { return Promise.resolve(url || ('sons/' + f + '.mp3')); }
   var audio = null;
+  /* quiz sonore en un seul fichier audio : les 4 choix s'affichent pendant les silences de réponse (pistes[i].t, en secondes) */
+  function jeuSonoreUnique(table, e) {
+    if (!P.rep) { P.rep = []; P.ok = 0; }
+    P.enCours = true; sauverP();
+    var fen = e.voteSec || 10, etatAff = null, a = audio;
+    function phase(ct) { for (var i = 0; i < e.pistes.length; i++) { var t = e.pistes[i].t; if (ct >= t && ct < t + fen) return { vote: i }; } var n = e.pistes.filter(function (p) { return ct >= p.t + fen; }).length; return { ecoute: n }; }
+    function fermerVotes(ct) { e.pistes.forEach(function (p, i) { if (P.rep[i] === undefined && ct >= p.t + fen) { P.rep[i] = P.choix != null && P.choixI === i ? P.choix : null; if (P.rep[i] === p.bonne) P.ok++; P.choix = null; } }); sauverP(); }
+    function dessiner(ph) {
+      var corps = enteteEpreuve(table), dern = -1;
+      for (var k = e.pistes.length - 1; k >= 0; k--) if (P.rep[k] !== undefined) { dern = k; break; }
+      if (ph.vote != null) {
+        var p = e.pistes[ph.vote], ordre = melange(p.fr, ph.vote + 3);
+        corps += '<p class="bareme">Son ' + (ph.vote + 1) + '/' + e.pistes.length + ' · ' + P.ok + ' bonne' + (P.ok > 1 ? 's' : '') + ' réponse' + (P.ok > 1 ? 's' : '') + '</p>' +
+          '<div class="carte bloc"><div class="lab">Votez ! <b data-vote></b> <em>· Vote!</em></div><div class="progression"><i id="prog"></i></div>' +
+          '<div class="choix">' + ordre.map(function (k) { return '<button data-c="' + k + '" class="' + (P.choixI === ph.vote && P.choix === k ? 'on' : '') + '">' + esc(p.fr[k]) + '<small>' + esc(p.en[k]) + '</small></button>'; }).join('') + '</div></div>';
+      } else {
+        var n = ph.ecoute;
+        corps += '<p class="bareme">' + (n < e.pistes.length ? 'Son ' + (n + 1) + '/' + e.pistes.length : 'Fin du quiz') + ' · ' + P.ok + ' bonne' + (P.ok > 1 ? 's' : '') + ' réponse' + (P.ok > 1 ? 's' : '') + '</p>' +
+          '<div class="carte bloc attente"><div class="rond"></div><div>' + bi('Écoutez bien… les choix apparaîtront juste après.', 'Listen carefully… the choices will appear right after.') + '</div></div>';
+        if (dern >= 0) { var q = e.pistes[dern], j = P.rep[dern] === q.bonne;
+          corps += '<div class="carte engag"><div class="lab">Son ' + (dern + 1) + ' · ' + (j ? 'bonne réponse ! <em>· right!</em>' : 'raté… <em>· missed…</em>') + '</div><p class="p-fr" style="margin-top:8px"><b>' + esc(q.fr[q.bonne]) + '</b> · <span class="en">' + esc(q.en[q.bonne]) + '</span></p>' + bi(q.explFr, q.explEn) + '</div>'; }
+      }
+      if (!a || a.paused) corps += bouton('lecture', a && a.currentTime > 0 ? '▶ Reprendre l\'écoute' : '▶ Lancer l\'écoute', a && a.currentTime > 0 ? 'Resume' : 'Play');
+      corps += boutonFinTemps();
+      cadre(corps, true);
+      $app.querySelectorAll('.choix button').forEach(function (b) { b.onclick = function () { P.choix = +b.dataset.c; P.choixI = ph.vote; sauverP(); $app.querySelectorAll('.choix button').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+      actions({ lecture: lancer, finir: fin });
+    }
+    function fin() { if (audio) audio.pause(); tic = function () {}; fermerVotes(1e9); terminer(table, P.ok, e.pistes.length); }
+    function lancer() {
+      if (!a) { a = audio = new Audio('sons/' + e.audioUnique + '.mp3'); a.preload = 'auto'; if (P.pos) a.currentTime = P.pos;
+        a.onended = fin; a.onerror = function () { toast('Son non disponible : prévenez un animateur · Sound unavailable'); }; }
+      a.play().then(function () { etatAff = null; }, function () { toast('Touchez « Lancer l\'écoute » · Tap “Play”'); });
+    }
+    tic = function () {
+      if (!a || ecran !== 'epreuve') return;
+      var ct = a.currentTime; P.pos = ct; fermerVotes(ct);
+      var ph = phase(ct), cle = JSON.stringify([ph, a.paused]);
+      if (cle !== etatAff) { etatAff = cle; dessiner(ph); }
+      if (ph.vote != null) { var t0 = e.pistes[ph.vote].t, r = Math.max(0, t0 + fen - ct), v = document.querySelector('[data-vote]'), pr = document.getElementById('prog');
+        if (v) v.textContent = Math.ceil(r) + ' s'; if (pr) pr.style.width = (100 * (1 - r / fen)) + '%'; }
+    };
+    if (P.pos == null) lancer(); // le clic « Démarrer » vient d'avoir lieu : la lecture est autorisée
+    dessiner(phase(P.pos || 0));
+  }
   function jeuSonore(table, e) {
+    if (e.audioUnique && e.pistes.every(function (p) { return p.t != null; })) return jeuSonoreUnique(table, e);
     if (P.i == null) { P.i = 0; P.ok = 0; P.etape = 'ecoute'; }
     P.enCours = P.etape !== 'intro'; sauverP();
     var p = e.pistes[P.i], ordre = melange(p.fr, P.i + 3), corps;
