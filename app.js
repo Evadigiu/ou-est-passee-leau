@@ -167,7 +167,8 @@ function appliquer(st) {
 }
 function sonder() {
   api('api_etat').then(appliquer, function (e) { console.warn(e); }).then(function () {
-    setTimeout(sonder, VUE === 'ecran' ? 2000 : VUE === 'staff' ? 3000 : 4000);
+    var st = S && (S.g.phase === 'sourciere' || S.g.phase === 'denouement');
+    setTimeout(sonder, VUE === 'ecran' ? (st ? 800 : 2000) : VUE === 'staff' ? (st ? 1500 : 3000) : 4000);
   });
 }
 var avantFin = 1, finTemps = function () {};
@@ -649,7 +650,7 @@ function vueEcran() {
       } else {
         h += '<div class="zone-lac" data-m="st" style="position:absolute;inset:6em 20em 19em;opacity:.55">' + lacSvg('lac-baisse') + '</div>';
       }
-      h += '<div class="e-st"><div class="qui">La sourcière</div>' + (l ? '<div class="l">' + esc(l.fr) + '</div>' : '<div class="l attente">' + esc(sc.nom) + '</div>') + '</div>';
+      h += '<div class="e-st"><div class="qui">La sourcière</div>' + (l ? '<div class="l">' + esc(l.parle === 'fr' ? l.en : l.fr) + '</div>' : '<div class="l attente">' + esc(sc.nom) + '</div>') + '</div>';
     } else if (ph === 'jeu') {
       var r = g.round, rot = '';
       for (var j = 1; j <= NB; j++) {
@@ -741,13 +742,39 @@ function vueStaff() {
     b += '<div class="carte bloc"><div class="lab">Liens</div><p class="bareme">Écran : ' + esc(URL_APP) + '?v=ecran<br>QR à imprimer : ' + esc(URL_APP) + '?v=qr</p>' + bouton('reset', 'Tout remettre à zéro', '', 'sec') + '<button class="lien" data-a="deco">Se déconnecter</button></div>';
     return b;
   }
+  /* défilement automatique des sous-titres : ce téléphone avance les lignes au rythme de la parole */
+  var AUTO = null; // { script, de, a, pause, t }
+  function dureeLigne(l) { var txt = l.parle === 'fr' ? l.fr : l.en; return Math.max(2500, txt.length * 72 + 700); } // ≈ 14 caractères/s, débit de parole normal
+  function arreterAuto() { if (AUTO) clearTimeout(AUTO.t); AUTO = null; }
+  function planifier() {
+    if (!AUTO || AUTO.pause) return;
+    clearTimeout(AUTO.t);
+    var sc = C.scripts[AUTO.script], i = S.g.ligne;
+    if (i >= AUTO.a) { arreterAuto(); return rendu(); }
+    AUTO.t = setTimeout(function () { if (!AUTO || AUTO.pause) return; staff('ligne', { ligne: S.g.ligne + 1 }).then(planifier); }, i < AUTO.de ? 300 : dureeLigne(sc.lignes[i]));
+  }
+  function allerLigne(n) { staff('ligne', { ligne: n }).then(function () { if (AUTO && !AUTO.pause) { if (n > AUTO.a) arreterAuto(); planifier(); } }); }
+  function lancerAuto(k, d, f) {
+    arreterAuto();
+    AUTO = { script: k, de: d, a: f, pause: false };
+    var ph = k === 'denouement' ? 'denouement' : 'sourciere';
+    var p = (S.g.phase !== ph || S.g.script !== k) ? staff('phase', { phase: ph, script: k }) : Promise.resolve();
+    p.then(function () { return staff('ligne', { ligne: d, script: k }); }).then(function () { planifier(); rendu(); });
+  }
   function ongletSt() {
     var g = S.g, sc = C.scripts[g.script] || C.scripts.brief, i = g.ligne, l = sc.lignes[i], suiv = sc.lignes[i + 1];
+    var dit = function (x) { return x.parle === 'fr' ? x.fr : x.en; }, ecr = function (x) { return x.parle === 'fr' ? x.en : x.fr; };
     var choix = '<div class="rang">' + Object.keys(C.scripts).map(function (k) { return '<button class="mini ' + (g.script === k ? 'on' : '') + '" data-sc="' + k + '">' + esc(C.scripts[k].nom) + '</button>'; }).join('') + '</div>';
-    return choix + '<div class="carte bloc"><div class="lab">À l\'écran · ligne ' + (i + 1) + '/' + sc.lignes.length + '</div>' +
-      (l ? '<p class="prompteur en">' + esc(l.en) + '</p><p class="p-fr" style="margin-top:8px">' + esc(l.fr) + '</p>' : '<p class="p-fr" style="margin-top:8px;color:var(--doux)">(rien pour l\'instant)</p>') + '</div>' +
+    var parties = sc.parties || [{ de: 0, a: sc.lignes.length - 1, nom: 'Toute la scène' }];
+    var k = Object.keys(C.scripts).filter(function (x) { return C.scripts[x] === sc; })[0];
+    var auto = '<div class="carte bloc"><div class="lab">Défilement automatique</div>' +
+      (AUTO ? '<p class="bareme">' + (AUTO.pause ? '⏸ En pause' : '▶ En cours') + ' · s\'arrête à la ligne ' + (AUTO.a + 1) + '</p><div class="duo">' + bouton('pauseA', AUTO.pause ? '▶ Reprendre' : '⏸ Pause', '', 'sec') + bouton('stopA', '■ Arrêter', '', 'sec') + '</div>'
+            : parties.map(function (p) { return '<button class="btn" data-auto="1" data-sc2="' + k + '" data-de="' + p.de + '" data-fin="' + p.a + '">▶ ' + esc(p.nom) + '</button>'; }).join('') +
+              '<p class="bareme">Gardez ce téléphone allumé pendant le défilement. Précédent / Suivant recalent sur la voix.</p>') + '</div>';
+    return choix + auto + '<div class="carte bloc"><div class="lab">Ligne ' + (i + 1) + '/' + sc.lignes.length + ' · Perrine dit</div>' +
+      (l ? '<p class="prompteur en">' + esc(dit(l)) + '</p><p class="p-fr" style="margin-top:8px">À l\'écran : ' + esc(ecr(l)) + '</p>' : '<p class="p-fr" style="margin-top:8px;color:var(--doux)">(rien pour l\'instant)</p>') + '</div>' +
       '<div class="duo">' + bouton('prec', '◀ Précédent', '', 'sec') + bouton('suivL', 'Suivant ▶') + '</div>' +
-      (suiv ? '<div class="carte bloc"><div class="lab">Ligne suivante</div><p class="p-en">' + esc(suiv.en) + '</p></div>' : '') +
+      (suiv ? '<div class="carte bloc"><div class="lab">Ligne suivante</div><p class="p-en">' + esc(dit(suiv)) + '</p></div>' : '') +
       (g.phase !== 'sourciere' && g.phase !== 'denouement' ? '<div class="alerte">L\'écran n\'affiche pas les sous-titres en ce moment. Choisissez la scène ci-dessus pour les afficher.</div>' : '');
   }
   function brancher() {
@@ -770,8 +797,11 @@ function vueStaff() {
     q('[data-a="reset"]', function (b) { confirmer(b, function () { staff('reset'); }); });
     q('[data-a="deco"]', function () { PIN = null; ls('pin', null); rendu(); });
     q('[data-sc]', function (b) { var k = b.dataset.sc; staff('phase', { phase: k === 'denouement' ? 'denouement' : 'sourciere', script: k }); });
-    q('[data-a="suivL"]', function () { var sc = C.scripts[S.g.script]; staff('ligne', { ligne: Math.min(sc.lignes.length - 1, S.g.ligne + 1) }); });
-    q('[data-a="prec"]', function () { staff('ligne', { ligne: Math.max(-1, S.g.ligne - 1) }); });
+    q('[data-a="suivL"]', function () { var sc = C.scripts[S.g.script]; allerLigne(Math.min(sc.lignes.length - 1, S.g.ligne + 1)); });
+    q('[data-a="prec"]', function () { allerLigne(Math.max(AUTO ? AUTO.de : -1, S.g.ligne - 1)); });
+    q('[data-auto]', function (b) { var k = b.dataset.sc2, d = +b.dataset.de, f = +b.dataset.fin; lancerAuto(k, d, f); });
+    q('[data-a="pauseA"]', function () { if (AUTO) { AUTO.pause = !AUTO.pause; clearTimeout(AUTO.t); if (!AUTO.pause) planifier(); rendu(); } });
+    q('[data-a="stopA"]', function () { arreterAuto(); rendu(); });
   }
   rendu();
 }

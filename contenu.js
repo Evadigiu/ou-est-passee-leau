@@ -220,22 +220,23 @@ window.C = {
   /* ------------------------------ SOUS-TITRES ------------------------------
      Perrine parle anglais (en), l'écran affiche le français (fr).
      Un appui sur « Suivant » dans la régie = la ligne suivante. */
-  /* Sous-titres : texte imprimé de Perrine (FR = texte d'Eva, EN = ce que dit Perrine), version du 14/12, durée « 1 mois » */
+  /* Sous-titres : texte imprimé de Perrine (FR = texte d'Eva, EN = ce que dit Perrine), version du 14/12, durée « deux semaines » (choix d'eva, 15/12) */
   scripts: {
-    brief: { nom: "14h20 · Arrivée de la sourcière", lignes: [
-      { en: "Hello, hello everyone!", fr: "Bonjour, bonjour la compagnie." },
-      { en: "I hope you are well. And above all: welcome to Gérardmer!", fr: "J'espère que vous allez bien. Et surtout, bienvenue à Gérardmer." },
-      { en: "Have you seen this beautiful lake? Let me tell you its story.", fr: "Vous avez vu ce magnifique lac ? Laissez-moi vous raconter son histoire :" },
-      { en: "About 15,000 years ago, a glacier melted away and left a hollow. Mountain water filled it. Yes, yes, that's how it was born!", fr: "Il y a environ 15 000 ans, en se retirant, un glacier a laissé derrière lui une cuvette que l'eau des montagnes a remplie, oui oui, c'est comme ça qu'il est né !" },
-      { en: "Today it is the biggest natural lake in the Vosges, fed by the springs and streams of the forests around.", fr: "Aujourd'hui, c'est le plus grand lac naturel des Vosges, alimenté par les sources et les ruisseaux des forêts alentour." },
-      { en: "For centuries, people lived from wood, mountain farms and linen: they laid the sheets in the meadows by the water to bleach in the sun.", fr: "Pendant des siècles, les habitants vivent du bois, des fermes d'altitude et surtout de la toile de lin : les prés au bord de l'eau servaient à blanchir les draps au soleil." },
-      { en: "Then city people discovered the fresh air of the Vosges. In 1875, Gérardmer created the first tourist office in France! (…and the grand hotels were built facing the lake.)", fr: "Puis, au XIXe siècle, les citadins découvrent l'air pur des Vosges. En 1875, Gérardmer crée le premier office de tourisme de France, et les grands hôtels se sont installés face au lac." },
-      { en: "Here, everything comes from the water: the lake, the springs, the life of Gérardmer. So when the fountain stopped…", fr: "Ici, tout vient de l'eau : le lac, les sources, la vie de la ville. Alors quand la fontaine s'est arrêtée…" },
-      { en: "I came because I heard you were here, and that you could help me.", fr: "Je suis venue ici parce que j'ai su que vous étiez là et que vous pourriez m'aider." },
+    /* Perrine parle français jusqu'à « J'adore Waterair » (écran en anglais), puis anglais (écran en français) */
+    brief: { nom: "14h20 · Arrivée de la sourcière", parties: [{ de: 0, a: 8, nom: "Partie 1 · elle parle français" }, { de: 9, a: 15, nom: "Partie 2 · « I love Waterair »" }], lignes: [
+      { parle: "fr", en: "Hello, hello everyone!", fr: "Bonjour, bonjour la compagnie." },
+      { parle: "fr", en: "I hope you are well. And above all: welcome to Gérardmer!", fr: "J'espère que vous allez bien. Et surtout, bienvenue à Gérardmer." },
+      { parle: "fr", en: "Have you seen this beautiful lake? Let me tell you its story.", fr: "Vous avez vu ce magnifique lac ? Laissez-moi vous raconter son histoire :" },
+      { parle: "fr", en: "About 15,000 years ago, a glacier melted away and left a hollow. Mountain water filled it. Yes, yes, that's how it was born!", fr: "Il y a environ 15 000 ans, en se retirant, un glacier a laissé derrière lui une cuvette que l'eau des montagnes a remplie, oui oui, c'est comme ça qu'il est né !" },
+      { parle: "fr", en: "Today it is the biggest natural lake in the Vosges, fed by the springs and streams of the forests around.", fr: "Aujourd'hui, c'est le plus grand lac naturel des Vosges, alimenté par les sources et les ruisseaux des forêts alentour." },
+      { parle: "fr", en: "For centuries, people lived from wood, mountain farms and linen: they laid the sheets in the meadows by the water to bleach in the sun.", fr: "Pendant des siècles, les habitants vivent du bois, des fermes d'altitude et surtout de la toile de lin : les prés au bord de l'eau servaient à blanchir les draps au soleil." },
+      { parle: "fr", en: "Then city people discovered the fresh air of the Vosges. In 1875, Gérardmer created the first tourist office in France! (…and the grand hotels were built facing the lake.)", fr: "Puis, au XIXe siècle, les citadins découvrent l'air pur des Vosges. En 1875, Gérardmer crée le premier office de tourisme de France, et les grands hôtels se sont installés face au lac." },
+      { parle: "fr", en: "Here, everything comes from the water: the lake, the springs, the life of Gérardmer. So when the fountain stopped…", fr: "Ici, tout vient de l'eau : le lac, les sources, la vie de la ville. Alors quand la fontaine s'est arrêtée…" },
+      { parle: "fr", en: "I came because I heard you were here, and that you could help me.", fr: "Je suis venue ici parce que j'ai su que vous étiez là et que vous pourriez m'aider." },
       { en: "I love Waterair. I love swimming pools! Actually, my brother-in-law is moving to Saint-Cloud, I need the number of a salesperson…", fr: "J'adore Waterair, j'adore les piscines. Moi-même d'ailleurs, j'aurais bien besoin d'avoir le numéro du commercial pour mon beau-frère qui est en train d'emménager à Saint-Cloud…" },
       { en: "Anyway. That's not why I'm here.", fr: "Enfin bref, c'est pas pour ça que je suis là." },
       { en: "I have a big problem. No: WE have a big problem. It's the lake.", fr: "J'ai un super gros problème, enfin on a un gros problème : c'est le lac." },
-      { en: "It keeps going down. Every day, for a month now. As if… as if someone was doing it on purpose.", fr: "Il ne fait que descendre. Ça fait 1 mois qu'il baisse tous les jours, comme si… je ne sais pas… Comme si c'était fait exprès." },
+      { en: "It keeps going down. Every day, for two weeks now. As if… as if someone was doing it on purpose.", fr: "Il ne fait que descendre. Ça fait deux semaines qu'il baisse tous les jours, comme si… je ne sais pas… Comme si c'était fait exprès." },
       { en: "It's a disaster! The village fountains are dry, and the lake keeps going down.", fr: "Et c'est la merde ! Les fontaines des villages aux alentours sont toutes à sec et le lac baisse." },
       { en: "Tourism, villages, farms… everything here depends on this lake!", fr: "On a toute une industrie, le tourisme, les villages, l'agriculture et enfin bref tout quoi, qui dépend de ce lac !" },
       { en: "And I read on the internet that Waterair works to protect water. So I thought: they can help me untangle this mess!", fr: "Et comme j'ai lu sur internet que Waterair œuvrait pour la préservation de l'eau, je me suis dit que vous pourriez m'aider à résoudre ce sac de nœuds." }
