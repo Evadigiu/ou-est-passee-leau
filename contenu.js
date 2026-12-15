@@ -220,45 +220,46 @@ window.C = {
   /* ------------------------------ SOUS-TITRES ------------------------------
      Perrine parle anglais (en), l'écran affiche le français (fr).
      Un appui sur « Suivant » dans la régie = la ligne suivante. */
+  /* Sous-titres : texte imprimé de Perrine (FR = texte d'Eva, EN = ce que dit Perrine), version du 14/12, durée « 1 mois » */
   scripts: {
     brief: { nom: "14h20 · Arrivée de la sourcière", lignes: [
-      { en: "Hello, hello everyone!", fr: "Bonjour, bonjour la compagnie !" },
-      { en: "I hope you are well. And above all: welcome to Gérardmer!", fr: "J'espère que vous allez bien. Et surtout, bienvenue à Gérardmer !" },
-      { en: "Have you seen this beautiful lake? Let me tell you its story.", fr: "Vous avez vu ce magnifique lac ? Laissez-moi vous raconter son histoire." },
-      { en: "About 15,000 years ago, a glacier melted away and left a hollow. Mountain water filled it. Yes, yes, that's how it was born!", fr: "Il y a environ 15 000 ans, en se retirant, un glacier a laissé une cuvette que l'eau des montagnes a remplie. Oui, oui, c'est comme ça qu'il est né !" },
+      { en: "Hello, hello everyone!", fr: "Bonjour, bonjour la compagnie." },
+      { en: "I hope you are well. And above all: welcome to Gérardmer!", fr: "J'espère que vous allez bien. Et surtout, bienvenue à Gérardmer." },
+      { en: "Have you seen this beautiful lake? Let me tell you its story.", fr: "Vous avez vu ce magnifique lac ? Laissez-moi vous raconter son histoire :" },
+      { en: "About 15,000 years ago, a glacier melted away and left a hollow. Mountain water filled it. Yes, yes, that's how it was born!", fr: "Il y a environ 15 000 ans, en se retirant, un glacier a laissé derrière lui une cuvette que l'eau des montagnes a remplie, oui oui, c'est comme ça qu'il est né !" },
       { en: "Today it is the biggest natural lake in the Vosges, fed by the springs and streams of the forests around.", fr: "Aujourd'hui, c'est le plus grand lac naturel des Vosges, alimenté par les sources et les ruisseaux des forêts alentour." },
-      { en: "For centuries, people lived from wood, mountain farms and linen: they laid the sheets in the meadows by the water to bleach in the sun.", fr: "Pendant des siècles, on a vécu du bois, des fermes d'altitude et de la toile de lin : les prés au bord de l'eau servaient à blanchir les draps au soleil." },
-      { en: "Then city people discovered the fresh air of the Vosges. In 1875, Gérardmer created the first tourist office in France!", fr: "Puis les citadins ont découvert l'air pur des Vosges. En 1875, Gérardmer crée le premier office de tourisme de France !" },
-      { en: "Here, everything comes from the water: the lake, the springs, the life of Gérardmer. So when the fountain stopped…", fr: "Ici, tout vient de l'eau : le lac, les sources, la vie de Gérardmer. Alors quand la fontaine s'est arrêtée…" },
-      { en: "I came because I heard you were here, and that you could help me.", fr: "Je suis venue parce que j'ai su que vous étiez là, et que vous pourriez m'aider." },
-      { en: "I love Waterair. I love swimming pools! Actually, my brother-in-law is moving to Saint-Cloud, I need the number of a salesperson…", fr: "J'adore Waterair, j'adore les piscines ! D'ailleurs, il me faudrait le numéro d'un commercial pour mon beau-frère qui emménage à Saint-Cloud…" },
-      { en: "Anyway. That's not why I'm here.", fr: "Enfin bref, ce n'est pas pour ça que je suis là." },
-      { en: "I have a big problem. No: WE have a big problem. It's the lake.", fr: "J'ai un super gros problème. Enfin, on a un gros problème : c'est le lac." },
-      { en: "It keeps going down. Every day, for two weeks now. As if… as if someone was doing it on purpose.", fr: "Il ne fait que descendre. Tous les jours, depuis deux semaines. Comme si… comme si c'était fait exprès." },
-      { en: "It's a disaster! The village fountains are dry, and the lake keeps going down.", fr: "Et c'est la merde ! Les fontaines des villages sont toutes à sec, et le lac baisse." },
-      { en: "Tourism, villages, farms… everything here depends on this lake!", fr: "Le tourisme, les villages, l'agriculture… tout dépend de ce lac !" },
-      { en: "And I read on the internet that Waterair works to protect water. So I thought: they can help me untangle this mess!", fr: "Et comme j'ai lu sur internet que Waterair œuvre pour la préservation de l'eau, je me suis dit que vous pourriez m'aider à démêler ce sac de nœuds !" }
+      { en: "For centuries, people lived from wood, mountain farms and linen: they laid the sheets in the meadows by the water to bleach in the sun.", fr: "Pendant des siècles, les habitants vivent du bois, des fermes d'altitude et surtout de la toile de lin : les prés au bord de l'eau servaient à blanchir les draps au soleil." },
+      { en: "Then city people discovered the fresh air of the Vosges. In 1875, Gérardmer created the first tourist office in France! (…and the grand hotels were built facing the lake.)", fr: "Puis, au XIXe siècle, les citadins découvrent l'air pur des Vosges. En 1875, Gérardmer crée le premier office de tourisme de France, et les grands hôtels se sont installés face au lac." },
+      { en: "Here, everything comes from the water: the lake, the springs, the life of Gérardmer. So when the fountain stopped…", fr: "Ici, tout vient de l'eau : le lac, les sources, la vie de la ville. Alors quand la fontaine s'est arrêtée…" },
+      { en: "I came because I heard you were here, and that you could help me.", fr: "Je suis venue ici parce que j'ai su que vous étiez là et que vous pourriez m'aider." },
+      { en: "I love Waterair. I love swimming pools! Actually, my brother-in-law is moving to Saint-Cloud, I need the number of a salesperson…", fr: "J'adore Waterair, j'adore les piscines. Moi-même d'ailleurs, j'aurais bien besoin d'avoir le numéro du commercial pour mon beau-frère qui est en train d'emménager à Saint-Cloud…" },
+      { en: "Anyway. That's not why I'm here.", fr: "Enfin bref, c'est pas pour ça que je suis là." },
+      { en: "I have a big problem. No: WE have a big problem. It's the lake.", fr: "J'ai un super gros problème, enfin on a un gros problème : c'est le lac." },
+      { en: "It keeps going down. Every day, for a month now. As if… as if someone was doing it on purpose.", fr: "Il ne fait que descendre. Ça fait 1 mois qu'il baisse tous les jours, comme si… je ne sais pas… Comme si c'était fait exprès." },
+      { en: "It's a disaster! The village fountains are dry, and the lake keeps going down.", fr: "Et c'est la merde ! Les fontaines des villages aux alentours sont toutes à sec et le lac baisse." },
+      { en: "Tourism, villages, farms… everything here depends on this lake!", fr: "On a toute une industrie, le tourisme, les villages, l'agriculture et enfin bref tout quoi, qui dépend de ce lac !" },
+      { en: "And I read on the internet that Waterair works to protect water. So I thought: they can help me untangle this mess!", fr: "Et comme j'ai lu sur internet que Waterair œuvrait pour la préservation de l'eau, je me suis dit que vous pourriez m'aider à résoudre ce sac de nœuds." }
     ]},
     rumeur: { nom: "15h50 · La rumeur de la Boit-Tout", lignes: [
       { en: "My friends, I see, I hear: you are starting to connect the dots.", fr: "Les amis, je vois, j'entends que vous commencez à relier les points de cette mystérieuse enquête." },
       { en: "Let me tell you about a rumour…", fr: "Je voulais juste vous parler d'une rumeur qui circule…" },
-      { en: "Listen to me, you who laugh at old stories. My grandmother said a horrible beast sleeps under the fir trees. It only wakes up on nights of very great cold.", fr: "Écoutez-moi bien, vous qui riez des vieilles histoires. Ma grand-mère disait qu'une bête horrible dormait sous les sapins, et qu'elle ne se réveillait que par les nuits de très grand froid." },
+      { en: "Listen to me, you who laugh at old stories. My grandmother said a horrible beast sleeps under the fir trees. It only wakes up on nights of very great cold.", fr: "Écoutez-moi bien, vous qui riez des vieilles histoires. Ma grand-mère disait souvent qu'une bête horrible dormait sous les sapins, et qu'elle ne se réveillait que par les nuits de très grand froid." },
       { en: "On the night of 2 December, I heard it. A beast that rumbles and never stops, day and night, like a throat swallowing.", fr: "La nuit du 2 décembre, je l'ai entendue. Une bête qui gronde sans jamais s'arrêter, jour et nuit, comme une gorge qui avale." },
-      { en: "It eats no fish, no duck: it drinks. It drinks the lake, gulp after gulp, and it is never full. In English, the beast is called the Drink-All.", fr: "Elle ne mange ni poisson ni canard : elle boit. Elle boit le lac, goulée après goulée, et on dirait qu'elle n'a jamais assez soif. On l'appelle la Boit-Tout." },
+      { en: "It eats no fish, no duck: it drinks. It drinks the lake, gulp after gulp, and it is never full. In English, the beast is called the Drink-All.", fr: "Elle ne mange ni poisson ni canard : elle boit. Elle boit le lac, goulée après goulée, et on dirait qu'elle n'a jamais soif assez." },
       { en: "I looked for it at the spring, under the mossy rocks. Nothing. The streams sing as usual, they bring it its water without knowing.", fr: "Je l'ai cherchée à la source, sous les rochers moussus. Rien. Les ruisseaux chantent comme d'habitude, ils lui apportent son eau sans se douter de rien." },
       { en: "But I found it at the end of the lake, where the water leaves.", fr: "Mais je l'ai trouvée au bout du lac, là où l'eau s'en va." },
       { en: "It has teeth of ice and claws of dead wood, and it keeps its mouth wide open.", fr: "Elle a des dents de glace et des griffes de bois mort, et elle garde la gueule grande ouverte." },
       { en: "What it drinks, it spits into the stream below, which has never been so big.", fr: "Ce qu'elle boit, elle le recrache dans le ruisseau en aval, qui n'a jamais été aussi gros." },
-      { en: "No one ever beat it by force. My grandmother said: pull out its claws and close its mouth, and it will sleep again until the next great frost.", fr: "Personne ne l'a jamais vaincue par la force. Ma grand-mère disait qu'il faut lui arracher les griffes et lui fermer la gueule : alors elle se rendort jusqu'au prochain grand gel." },
-      { en: "Here is what my grandmother gave me to fight the beast: flower seeds, to sow in spring. Take them!", fr: "Voici ce que ma grand-mère m'a donné pour lutter contre la bête : des graines de fleurs à semer au printemps. Prenez !" }
+      { en: "No one ever beat it by force. My grandmother said: pull out its claws and close its mouth, and it will sleep again until the next great frost.", fr: "Personne ne l'a jamais vaincue par la force. Ma grand-mère disait qu'il faut lui arracher les griffes et lui fermer la gueule, et qu'alors, elle se rendort jusqu'au prochain grand gel." },
+      { en: "Here is what my grandmother gave me to fight the beast: flower seeds, to sow in spring. Take them!", fr: "Voici ce que m'a donné ma grand-mère pour lutter contre la bête : des graines de fleurs à semer au printemps. Prenez !" }
     ]},
     denouement: { nom: "16h50 · Dénouement", lignes: [
       { en: "Wow… WOW! My little drops, you are AMAZING! My rod has never shaken so much!", fr: "Wow… WOW ! Mes petites gouttes, vous êtes GÉNIAUX ! Ma baguette n'a jamais autant tremblé !" },
-      { en: "(to her rod) Do you hear that? They found it!", fr: "(à sa baguette) Tu entends ? Ils l'ont trouvée !" },
-      { en: "So that was the Drink-All… Not a beast. An old SLUICE GATE.", fr: "Alors c'était donc ça, la Boit-Tout… Pas une bête. Une vieille VANNE." },
-      { en: "(…) Well. Yes. A sluice gate.", fr: "(…) Bon. Oui. Une vanne." },
+      { en: "(to her rod) Do you hear that? They found it!", fr: "Tu entends ? Ils l'ont trouvée !" },
+      { en: "So that was the Drink-All… Not a beast. An old SLUICE GATE.", fr: "Alors c'était donc ça, la Boit-Tout… Pas une bête. Une vieille vanne." },
+      { en: "(…) Well. Yes. A sluice gate.", fr: "Bon. Oui. Une vanne." },
       { en: "On the night of the great frost, someone opened it. Ice and branches jammed it wide open.", fr: "La nuit du grand gel, on l'a ouverte, et la glace et les branches l'ont bloquée grande ouverte." },
-      { en: "The lake emptied into the Jamagne. That's why the stream was overflowing!", fr: "Le lac s'est vidé dans la Jamagne : voilà pourquoi elle débordait !" },
+      { en: "The lake emptied into the Jamagne. That's why the stream was overflowing!", fr: "Le lac s'est vidé dans la Jamagne, voilà pourquoi elle débordait !" },
       { en: "And meanwhile, our little wastes kept the pumps running at full speed.", fr: "Et pendant ce temps, nos petits gaspillages faisaient tourner les pompes à fond." },
       { en: "Thanks to you, we pulled out its claws and closed its mouth. It's asleep.", fr: "Grâce à vous, on lui a arraché les griffes et fermé la gueule. Elle dort." },
       { en: "Until the next great frost…", fr: "Jusqu'au prochain grand gel…" }
