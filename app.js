@@ -523,7 +523,7 @@ function vueEquipe() {
     }
     function fin() { if (audio) audio.pause(); tic = function () {}; fermerVotes(1e9); terminer(table, P.ok, e.pistes.length); }
     function lancer() {
-      if (!a) { a = audio = new Audio('sons/' + e.audioUnique + '.mp3'); a.preload = 'auto'; if (P.pos) a.currentTime = P.pos;
+      if (!a) { a = audio = new Audio('sons/' + e.audioUnique + '.mp3'); a.preload = 'auto'; if (P.pos) { var reprise = P.pos; a.addEventListener('loadedmetadata', function () { a.currentTime = reprise; }, { once: true }); }
         a.onended = fin; a.onerror = function () { toast('Son non disponible : prévenez un animateur · Sound unavailable'); }; }
       a.play().then(function () { etatAff = null; }, function () { toast('Touchez « Lancer l\'écoute » · Tap “Play”'); });
     }
