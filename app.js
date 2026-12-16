@@ -341,7 +341,7 @@ function vueEquipe() {
     P = prog(table); P.table = table;
     if (t.res[table] && !P.enCours) return ecranRecompense(table);
     var attendue = ID !== TEST ? prochaine(t) : null;
-    if (attendue && attendue !== table && !forceTable && !P.t0) {
+    if (false && attendue && attendue !== table && !forceTable && !P.t0) { // 16/12 : désactivé en jeu, un scan ouvre toujours la table scannée
       return cadre(enteteEpreuve(table) + '<div class="alerte">Votre table est la <b>table ' + attendue + '</b> (' + esc(E[attendue].fr) + ').<br>Your table is <b>table ' + attendue + '</b>.</div>' +
         bouton('forcer', 'Jouer quand même ici', 'Play here anyway', 'sec') + bouton('hub', 'Retour à la table ' + attendue, 'Back to table ' + attendue), true), actions({
         forcer: function () { forceTable = true; rendu(); }
