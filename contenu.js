@@ -218,6 +218,9 @@ window.C = {
       choixFr: ["Les touristes qui se baignent", "Notre surconsommation, qui oblige à pomper plus", "Les pêcheurs de Kichompré", "La neige qui ne tombe pas"],
       choixEn: ["Tourists swimming", "Our overconsumption, which means pumping more", "The anglers of Kichompré", "The lack of snow"], bonne: 1 }
   ],
+  /* Écran de fin (défi solidaire). euroParGoutte : montant versé par Waterair par goutte (0 = ligne masquée).
+     POMELO ajoute pomeloEuros € par participant (pomeloPar: "participant") ou par goutte (pomeloPar: "goutte"). */
+  don: { euroParGoutte: 0, pomeloEuros: 2, pomeloPar: "participant", participants: 31, fondsFr: "le fonds de dotation Terre d'Eau en Partage", fondsEn: "the Terre d'Eau en Partage endowment fund" },
   bonusFinale: 0, /* gouttes bonus par bonne réponse finale (0 = aucune) */
 
   /* ------------------------------ SOUS-TITRES ------------------------------

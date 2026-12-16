@@ -161,7 +161,7 @@ var rendu = function () {};
 function appliquer(st) {
   if (!st) return;
   S = st; OFFSET = st.now - Date.now();
-  S.toutes = (st.equipes || []).filter(function (t) { return t.id <= NB || C.equipeTest; }); // équipe test masquée sauf si C.equipeTest S.equipes = S.toutes.filter(function (t) { return t.id <= NB; }); // le jeu réel ne voit que les 7 équipes
+  S.toutes = (st.equipes || []).filter(function (t) { return t.id <= NB || C.equipeTest; }); /* équipe test masquée sauf si C.equipeTest */ S.equipes = S.toutes.filter(function (t) { return t.id <= NB; }); // le jeu réel ne voit que les 7 équipes
   var sig = JSON.stringify([st.g, st.equipes]);
   if (sig !== SIG) { SIG = sig; rendu(true); }
 }
@@ -230,7 +230,7 @@ function vueEquipe() {
     var ph = S.g.phase;
     if (ph === 'reponses' && !t.fin && ecran !== 'epreuve') ecran = 'finale';
     if (ecran === 'finale') return ecranFinale();
-    if ((ph === 'denouement' || ph === 'podium') && ecran === 'hub') return ecranFin();
+    if ((ph === 'denouement' || ph === 'podium' || ph === 'fin') && ecran === 'hub') return ecranFin();
     if (ecran === 'epreuve') return ecranEpreuve();
     if (ecran === 'recompense') return ecranRecompense(tableOuverte);
     if (ecran === 'revelation') return ecranRevelation(tableOuverte);
@@ -674,8 +674,7 @@ function vueEcran() {
   var dernierePhase = null;
   rendu = function () {
     if (!S) return;
-    var g = S.g, h = '<div class="ecran"><div class="haut"><img class="logo-client" src="waterair-logo.png" alt="Waterair"><img src="' + IMG.logo + '"></div>';
-    var ph = g.phase;
+    var g = S.g, ph = g.phase, h = '<div class="ecran">' + (ph === 'fin' ? '' : '<div class="haut"><img class="logo-client" src="waterair-logo.png" alt="Waterair"><img src="' + IMG.logo + '"></div>');
     if (ph === 'accueil') {
       h += '<div class="e-accueil"><div class="zone-lac" data-m="baisse">' + lacSvg('lac-baisse') + '</div><div class="carte" style="padding:2.4em 2.6em"><img class="e-logo" src="waterair-logo.png" alt="Waterair"><div class="e-titre">' + esc(C.evenement.titreFr) + '</div><div class="e-titre-en">' + esc(C.evenement.titreEn) + '</div>' +
         '<div class="e-qr"><div class="qr">' + qrSvg(URL_APP) + '</div><p><span class="fr">Un téléphone par équipe :<br>scannez pour entrer dans l\'enquête</span><br><br><span class="en">One phone per team:<br>scan to join the investigation</span></p></div>' +
@@ -710,6 +709,8 @@ function vueEcran() {
       var nr = S.equipes.filter(function (t) { return t.fin; }).length;
       h += '<div class="e-centre"><div class="e-titre">Résolvez l\'enquête !</div><div class="e-titre-en">Solve the case!</div><p style="font-size:1.8em;margin-top:1.2em;line-height:1.5"><span class="fr">Par où part l\'eau ? Pourquoi ? Qu\'est-ce qui aggrave la situation ?</span><br><span class="en">Where is the water going? Why? What makes it worse?</span></p>' +
         '<div class="gros" style="margin-top:.3em">' + nr + '<span style="font-size:.35em;color:var(--doux)">/' + NB + '</span></div><div class="e-titre-en" style="margin:0"><span class="fr">réponses reçues</span> · answers in</div></div>';
+    } else if (ph === 'fin') {
+      h += ecranDon();
     } else if (ph === 'podium') {
       h += '<div class="e-podium"><div><div class="e-titre">Classement</div><div class="e-titre-en">Final ranking</div><div class="zone-lac" data-m="pod">' + lacSvg('lac-ferme') + '</div></div><div class="e-classement">' + classement(true) + '</div></div>';
     }
@@ -720,6 +721,17 @@ function vueEcran() {
     if (ancien && neuf && ancien.dataset.m === neuf.dataset.m) neuf.parentNode.replaceChild(ancien, neuf);
     dernierePhase = ph;
   };
+  function ecranDon() {
+    var d = C.don || {}, tot = S.equipes.reduce(function (s, t) { return s + totalEq(t); }, 0);
+    var w = (d.euroParGoutte || 0) * tot, nb = d.pomeloPar === 'goutte' ? tot : (d.participants || 0), pm = (d.pomeloEuros || 0) * nb;
+    function eur(n) { return (Math.round(n * 100) / 100).toLocaleString('fr-FR') + ' €'; }
+    var l = '';
+    if (w) l += '<div class="f-ligne"><span>' + tot + ' gouttes × ' + eur(d.euroParGoutte) + ' <em>· offerts par Waterair · from Waterair</em></span><b>' + eur(w) + '</b></div>';
+    if (pm) l += '<div class="f-ligne"><span>+ ' + eur(d.pomeloEuros) + ' × ' + nb + ' ' + (d.pomeloPar === 'goutte' ? 'gouttes' : 'participants') + ' <em>· offerts par POMELO · from POMELO</em></span><b>' + eur(pm) + '</b></div>';
+    if (w && pm) l += '<div class="f-ligne f-total"><span>Total versé · <em>Total donated</em></span><b>' + eur(w + pm) + '</b></div>';
+    return '<div class="e-fin"><img class="f-logo" src="waterair-logo.png" alt="Waterair"><div class="f-gouttes">' + tot + ' ' + goutte(true) + '</div><div class="e-titre-en" style="margin:0"><span class="fr">gouttes gagnées ensemble</span> · drops won together</div>' +
+      (l ? '<div class="f-don">' + l + '</div>' : '') + '<p class="f-fonds"><span class="fr">Pour ' + esc(d.fondsFr || '') + '</span><br><span class="en">For ' + esc(d.fondsEn || '') + '</span></p></div>';
+  }
   function classement(final) {
     var eq = S.equipes.slice().sort(function (a, b) { return totalEq(b) - totalEq(a); }), tot = 0;
     var li = eq.map(function (t, k) { var n = totalEq(t); tot += n; return '<li><span class="r">' + (k + 1) + '</span><span>' + esc(nomEq(t)) + (final && t.fin && t.fin.justes[0] && t.fin.justes[1] ? ' <span class="en">✓</span>' : '') + '</span><span class="g">' + n + goutte(true) + '</span></li>'; }).join('');
@@ -774,7 +786,7 @@ function vueStaff() {
   }
   function ongletRegie() {
     var g = S.g, r = g.round;
-    var phases = [['accueil', 'Accueil'], ['equipes', 'Équipes'], ['sourciere:brief', 'Sourcière 14h20'], ['jeu', 'Jeu'], ['sourciere:rumeur', 'Rumeur 15h50'], ['reponses', 'Réponses finales'], ['denouement:denouement', 'Dénouement'], ['podium', 'Podium']];
+    var phases = [['accueil', 'Accueil'], ['equipes', 'Équipes'], ['sourciere:brief', 'Sourcière 14h20'], ['jeu', 'Jeu'], ['sourciere:rumeur', 'Rumeur 15h50'], ['reponses', 'Réponses finales'], ['denouement:denouement', 'Dénouement'], ['podium', 'Podium'], ['fin', 'Écran de fin']];
     var b = '<div class="carte bloc"><div class="lab">Écran géant</div><div class="rang">' + phases.map(function (p) { var k = p[0].split(':'); var on = g.phase === k[0] && (!k[1] || g.script === k[1]); return '<button class="mini ' + (on ? 'on' : '') + '" data-ph="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div></div>';
     b += '<div class="carte bloc"><div class="lab">Manches · 15 min</div><div class="gros-temps" data-temps>' + mmss(restant()) + '</div><p class="bareme">Manche en cours : ' + (r || 'aucune') + (g.pausedLeft != null ? ' · en pause' : '') + '</p>' +
       '<div class="rang">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<button class="mini ' + (n === r ? 'on' : '') + '" data-m="' + n + '">Lancer ' + n + '</button>'; }).join('') + '</div>' +
@@ -785,6 +797,9 @@ function vueStaff() {
         return '<tr><td>' + t.id + '</td><td>' + esc(t.nom || (t.inscrite ? '?' : '–')) + '</td>' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<td>' + (t.res[n] ? t.res[n].gouttes : '·') + '</td>'; }).join('') +
           '<td>' + (t.fin ? t.fin.justes.filter(Boolean).length + '/3' : '–') + '</td><td><b>' + totalEq(t) + '</b></td><td style="white-space:nowrap"><button class="mini" data-aj="' + t.id + '" data-d="-1">−</button> <button class="mini" data-aj="' + t.id + '" data-d="1">+</button></td></tr>';
       }).join('') + '</table><p class="bareme">−/+ : ajuster les gouttes d\'une équipe à la main.</p></div>';
+    b += '<div class="carte bloc"><div class="lab">Gouttes bonus · podium</div>' + S.equipes.slice().sort(function (x, y) { return totalEq(y) - totalEq(x); }).map(function (t, k) {
+        return '<div class="bonus-l"><span><b>' + (k + 1) + '.</b> ' + esc(nomEq(t)) + ' · <b>' + totalEq(t) + '</b> 💧' + (t.ajust ? ' <em>(' + (t.ajust > 0 ? '+' : '') + t.ajust + ')</em>' : '') + '</span><span><button class="mini" data-aj="' + t.id + '" data-d="-1">−1</button> <button class="mini" data-aj="' + t.id + '" data-d="1">+1</button> <button class="mini" data-aj="' + t.id + '" data-d="3">+3</button> <button class="mini" data-aj="' + t.id + '" data-d="5">+5</button></span></div>';
+      }).join('') + '<p class="bareme">Le classement et l\'écran géant se mettent à jour tout de suite. Le chiffre entre parenthèses = bonus déjà donné.</p></div>';
     b += '<div class="carte bloc"><div class="lab">Liens</div><p class="bareme">Écran : ' + esc(URL_APP) + '?v=ecran<br>QR à imprimer : ' + esc(URL_APP) + '?v=qr</p>' + bouton('reset', 'Tout remettre à zéro', '', 'sec') + '<button class="lien" data-a="deco">Se déconnecter</button></div>';
     return b;
   }
