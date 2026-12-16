@@ -220,7 +220,7 @@ window.C = {
   ],
   /* Écran de fin (défi solidaire). euroParGoutte : montant versé par Waterair par goutte (0 = ligne masquée).
      POMELO ajoute pomeloEuros € par participant (pomeloPar: "goutte") ou par goutte (pomeloPar: "goutte"). */
-  don: { euroParGoutte: 0, pomeloEuros: 2, pomeloPar: "goutte", participants: 31, fondsFr: "le fonds de dotation Terre d'Eau en Partage", fondsEn: "the Terre d'Eau en Partage endowment fund" },
+  don: { euroParGoutte: 20, pomeloEuros: 2, pomeloPar: "goutte", participants: 31, fondsFr: "le fonds de dotation Terre d'Eau en Partage", fondsEn: "the Terre d'Eau en Partage endowment fund" },
   bonusFinale: 0, /* gouttes bonus par bonne réponse finale (0 = aucune) */
 
   /* ------------------------------ SOUS-TITRES ------------------------------
