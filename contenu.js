@@ -10,8 +10,8 @@ window.C = {
     date: "16.12",
     titreFr: "Où est passée l'eau\u00a0?",
     titreEn: "Where did the water go?",
-    wifiReseau: "⚠ PROVISOIRE nom du réseau",
-    wifiCode: "⚠ PROVISOIRE code wifi",
+    wifiReseau: "SEMINAIRE",
+    wifiCode: "Ghg!88400",
     dureeMancheMin: 15
   },
 
