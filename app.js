@@ -166,7 +166,7 @@ function appliquer(st) {
   if (sig !== SIG) { SIG = sig; rendu(true); }
 }
 function sonder() {
-  api('api_etat').then(appliquer, function (e) { console.warn(e); }).then(function () {
+  api('api_etat').then(function (st) { try { appliquer(st); } catch (e) { console.warn(e); } }, function (e) { console.warn(e); }).then(function () {
     var st = S && (S.g.phase === 'sourciere' || S.g.phase === 'denouement');
     setTimeout(sonder, VUE === 'ecran' ? (st ? 800 : 2000) : VUE === 'staff' ? (st ? 1500 : 3000) : 4000);
   });
@@ -462,10 +462,11 @@ function vueEquipe() {
 
   /* ---- table animée (Servan, Eva, Perrine) ---- */
   function jeuAnimateur(table, e) {
+    if (equipe(ID).res[table]) { P.enCours = false; sauverP(); return ecranRecompense(table, true); }
     P.enCours = true; sauverP();
     cadre(intro(table, e) + '<div class="carte attente"><div class="rond"></div><div><p class="p-fr">' + esc(e.animateur) + ' saisit votre résultat sur son téléphone. Votre récompense s\'affichera ici.</p><p class="p-en">' + esc(e.animateur) + ' enters your result on their phone. Your reward will appear here.</p></div></div>' +
-      '<button class="lien" data-a="hub">Retour · Back</button>', true);
-    actions({});
+      bouton('actu', '↻ Actualiser', 'Refresh', 'sec') + '<button class="lien" data-a="hub">Retour · Back</button>', true);
+    actions({ actu: function () { api('api_etat').then(function (st) { appliquer(st); majEpreuveDistante(); }, erreur); } });
   }
 
   /* ---- code du puzzle ---- */
