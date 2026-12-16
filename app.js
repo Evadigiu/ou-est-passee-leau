@@ -474,7 +474,7 @@ function vueEquipe() {
     P.enCours = P.essais > 0; sauverP();
     var hist = P.hist.map(function (h) { return '<p class="p-fr">' + esc(h.c) + ' → ' + h.bien + '/' + e.code.length + ' bien placés · in the right place</p>'; }).join('');
     cadre(intro(table, e) + '<div class="carte bloc"><div class="lab">Code <em>· Code</em> · ' + e.code.length + ' chiffres / digits</div>' +
-      '<input class="champ" id="code" inputmode="numeric" maxlength="' + e.code.length + '" style="margin-top:10px;font-size:28px;letter-spacing:10px;text-align:center;font-family:var(--titre)" autocomplete="off">' +
+      '<input class="champ" id="code" inputmode="numeric" maxlength="' + e.code.length + '" style="margin-top:10px;font-size:26px;letter-spacing:4px;text-align:center;font-family:var(--titre)" autocomplete="off">' +
       '<p class="bareme">Essai ' + (P.essais + 1) + '/' + e.essais + ' · Try ' + (P.essais + 1) + '/' + e.essais + '</p>' + hist + '</div>' + bouton('valider', 'Valider', 'Submit') + boutonFinTemps(), true);
     function fin() { var moitie = Math.ceil(e.code.length / 2); terminer(table, P.meilleur === e.code.length ? 3 : P.meilleur >= moitie ? 2 : 1, 0); }
     actions({

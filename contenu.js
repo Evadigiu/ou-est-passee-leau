@@ -79,7 +79,7 @@ window.C = {
       fr: "Le parcours de la goutte", en: "The journey of the drop",
       consFr: "Reconstituez le puzzle pour retrouver le chemin exact de l'eau. Chaque carte porte un chiffre : dans l'ordre, ils forment le code à saisir.",
       consEn: "Put the puzzle back together to find the exact path of the water. Each card has a number: in the right order, they make the code to enter.",
-      code: "3142756", /* ⚠ PROVISOIRE : le code réel des cartes */
+      code: "583172405138", /* 12 pièces (16/12, eva) ; ni 6 ni 9 pour éviter la confusion pièce retournée */
       essais: 3,
       baremeFr: "1 goutte : jeu commencé · 2 gouttes : une partie du code juste · 3 gouttes : code exact",
       baremeEn: "1 drop: game started · 2 drops: part of the code right · 3 drops: exact code",
