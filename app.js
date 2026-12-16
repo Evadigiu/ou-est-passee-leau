@@ -220,6 +220,7 @@ function vueEquipe() {
     }
     if (!S) { $app.innerHTML = '<div class="tel">' + tete() + '<div class="carte attente"><div class="rond"></div><div>Chargement… · Loading…</div></div></div>'; return; }
     var t = ID && equipe(ID);
+    if (t && t.inscrite && S.g.phase === 'reponses' && !t.fin && ecran !== 'finale') { if (audio) audio.pause(); CHRONO = null; P.enCours = false; ecran = 'finale'; return ecranFinale(); } // réponses finales : tout le monde y bascule, épreuve finie ou non
     // écrans de jeu interactifs : on ne redessine pas à chaque sondage
     if (distant && ecran === 'epreuve' && P.enCours) return majEpreuveDistante();
     if (distant && (ecran === 'recompense' || ecran === 'revelation')) return;
