@@ -23,11 +23,11 @@ window.C = {
   equipesPrevues: [
     ["Tania", "Antoine", "Ágnes", "Filipe"],
     ["Lionel", "Colin", "János", "Silvia", "Rocio"],
-    ["Victor", "Karine", "Zoran", "Vlad", "Reni"],
+    ["Victor", "Karine", "Zoran", "Reni"],
     ["Dominique", "Peggy", "Francesco", "Harald", "Peter"],
     ["Lydia", "Norah", "Fabio", "Gundula"],
     ["David", "Frédéric", "Raimund", "Alex"],
-    ["Laurine", "Issam", "Zoya", "Kim"],
+    ["Laurine", "Issam", "Zoya", "Vlad"],
     ["Eva", "Servan", "Perrine", "Test EN", "Test DE"] // 8 = équipe test (hors écran géant, classement et défi)
   ],
 
