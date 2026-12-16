@@ -773,11 +773,11 @@ function vueStaff() {
     if (!attendue) for (var i2 = 1; i2 <= NB; i2++) if (tablePour(i2, r || 1) === maTable) attendue = i2;
     if (choixEq == null || choixEq.r !== r || choixEq.t !== maTable) choixEq = { id: attendue, r: r, t: maTable }, valeur = 0;
     var t = equipe(choixEq.id), deja = t.res[maTable];
-    var tabs = '<div class="rang">' + [2, 5, 7].map(function (n) { return '<button class="mini ' + (n === maTable ? 'on' : '') + '" data-tb="' + n + '">Table ' + n + ' · ' + esc(E[n].animateur) + '</button>'; }).join('') + '</div>';
+    var tabs = '<div class="rang">' + [2, 5, 7, 1, 3, 4, 6].map(function (n) { return '<button class="mini ' + (n === maTable ? 'on' : '') + '" data-tb="' + n + '">Table ' + n + ' · ' + esc(E[n].animateur || (E[n].type === 'code' ? 'gouttes' : 'secours')) + '</button>'; }).join('') + '</div>';
     var eqs = '<div class="rang">' + S.toutes.map(function (x) { return '<button class="mini ' + (x.id === choixEq.id ? 'on' : '') + '" data-eq="' + x.id + '">' + (x.id === TEST ? 'Test' : x.id) + (x.res[maTable] ? ' ✓' : '') + '</button>'; }).join('') + '</div>';
     var saisie;
     if (e.saisie === 'ouinon') saisie = '<div class="duo">' + bouton('oui', 'Oui · 3 gouttes', '', 'vert') + bouton('non', 'Non · 1 goutte', '', 'sec') + '</div>';
-    else saisie = '<div class="pas"><button data-a="moins">−</button><b id="val">' + valeur + '</b><button data-a="plus">+</button></div><p class="bareme" style="text-align:center">' + esc(e.saisieFr) + ' → <b id="gt">' + gouttesDe(maTable, valeur) + '</b> goutte(s)</p>' + bouton('envoyer', 'Valider le résultat');
+    else saisie = '<div class="pas"><button data-a="moins">−</button><b id="val">' + valeur + '</b><button data-a="plus">+</button></div><p class="bareme" style="text-align:center">' + esc(e.saisieFr || (e.type === 'code' ? 'Gouttes (1 à 3)' : 'Bonnes réponses sur ' + (e.max || '?'))) + ' → <b id="gt">' + gouttesDe(maTable, valeur) + '</b> goutte(s)</p>' + bouton('envoyer', 'Valider le résultat');
     return tabs + '<div class="eyebrow">Table ' + maTable + ' · Manche ' + (r || '–') + '/7 <span class="mini-temps" data-temps>' + mmss(restant()) + '</span></div><h1 style="font-size:26px">' + esc(e.fr) + '</h1>' +
       '<div class="carte bloc"><div class="lab">Équipe à cette table <em>(rotation : ' + (attendue || '–') + ')</em></div>' + eqs +
       '<div style="font-family:var(--titre);font-size:24px;color:var(--corail-clair);margin-top:12px">' + nomCourt(t.id) + (t.nom ? ' · ' + esc(t.nom) : '') + '</div>' +
