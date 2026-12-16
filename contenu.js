@@ -174,9 +174,9 @@ window.C = {
       baremeEn: "1 drop: game started · 3 drops: token in the right place",
       engagementFr: "Faire durer les bassins : éco-conception généralisée depuis 2006, structure en acier recyclé et nouveau panneau GP30 garanti 30 ans, 11 % moins émissif.",
       engagementEn: "Pools built to last: eco-design across the range since 2006, recycled steel structure and the new GP30 panel, guaranteed 30 years and 11% lower emissions.",
-      indice: { forme: "croquis", titreFr: "Le croquis de la sourcière", titreEn: "The water witch's sketch",
-        fr: "Gardez bien ce gribouillis bizarre : une roue prise dans la glace et les branches, dessinée une nuit de brume.",
-        en: "Keep this strange scribble safe: a wheel caught in ice and branches, drawn on a misty night." }
+      indice: { forme: "croquis", image: "croquis-sourciere.jpg", titreFr: "Le croquis de la sourcière", titreEn: "The water witch's sketch",
+        fr: "La sourcière garde son croquis, mais en voici une copie : une roue prise dans la glace et les branches, dessinée une nuit de brume.",
+        en: "The water witch keeps her sketch, but here is a copy: a wheel caught in ice and branches, drawn on a misty night." }
     }
   },
 

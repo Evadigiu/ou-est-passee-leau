@@ -319,7 +319,7 @@ function vueEquipe() {
     var e = E[table], i = e.indice;
     if (i.forme === 'journal') return '<div class="indice journal"><div class="nom">' + esc(i.titreFr) + '</div><div class="une">' + esc(i.uneFr) + '</div><p>' + esc(i.fr) + '</p><p class="en">' + esc(i.uneEn) + ' — ' + esc(i.en) + '</p><div class="bref">' + esc(i.brefFr) + '<div class="en">' + esc(i.brefEn) + '</div></div></div>';
     var son = i.forme === 'son' ? bouton('ecouter', '▶ Écouter', 'Listen', 'sec', 'data-f="' + esc(i.fichier) + '"') : '';
-    return '<div class="carte indice ' + i.forme + '"><div class="lab">Indice · Table ' + table + ' <em>· Clue</em></div><div class="t">' + esc(i.titreFr) + ' <span style="color:var(--menthe);font-size:.75em">· ' + esc(i.titreEn) + '</span></div>' + bi(i.fr, i.en) + son + '</div>';
+    return '<div class="carte indice ' + i.forme + '"><div class="lab">Indice · Table ' + table + ' <em>· Clue</em></div><div class="t">' + esc(i.titreFr) + ' <span style="color:var(--menthe);font-size:.75em">· ' + esc(i.titreEn) + '</span></div>' + bi(i.fr, i.en) + (i.image ? '<img class="indice-img" src="' + esc(i.image) + '" alt="">' : '') + son + '</div>';
   }
 
   function ecranIndices() {
