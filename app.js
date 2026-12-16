@@ -161,7 +161,7 @@ var rendu = function () {};
 function appliquer(st) {
   if (!st) return;
   S = st; OFFSET = st.now - Date.now();
-  S.toutes = st.equipes || []; S.equipes = S.toutes.filter(function (t) { return t.id <= NB; }); // le jeu réel ne voit que les 7 équipes
+  S.toutes = (st.equipes || []).filter(function (t) { return t.id <= NB || C.equipeTest; }); // équipe test masquée sauf si C.equipeTest S.equipes = S.toutes.filter(function (t) { return t.id <= NB; }); // le jeu réel ne voit que les 7 équipes
   var sig = JSON.stringify([st.g, st.equipes]);
   if (sig !== SIG) { SIG = sig; rendu(true); }
 }

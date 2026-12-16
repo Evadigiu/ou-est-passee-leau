@@ -19,6 +19,7 @@ window.C = {
      et pré-remplie dans l'inscription de chaque équipe. capitaineEnPremier : true si le premier
      prénom de chaque liste est le capitaine bilingue (il est alors marqué ★ FR/EN à l'écran). */
   capitaineEnPremier: false,
+  equipeTest: false, /* true = réaffiche l'équipe test (n° 8) */
   equipesPrevues: [
     ["Tania", "Antoine", "Ágnes", "Filipe"],
     ["Lionel", "Colin", "János", "Silvia", "Rocio"],
