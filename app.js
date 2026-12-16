@@ -491,7 +491,7 @@ function vueEquipe() {
   }
 
   /* ---- quiz sonore ---- */
-  function chargerSon(f, url) { return Promise.resolve(url || ('sons/' + f + '.mp3')); }
+  function chargerSon(f, url) { return Promise.resolve(url || ('sons/' + f + '.mp3?v=1216b')); }
   var audio = null;
   /* quiz sonore en un seul fichier audio : les 4 choix s'affichent pendant les silences de réponse (pistes[i].t, en secondes) */
   function jeuSonoreUnique(table, e) {
