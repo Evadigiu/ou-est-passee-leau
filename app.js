@@ -301,7 +301,7 @@ function vueEquipe() {
       corps += '<div class="carte bloc depart"><div class="lab">Bravo <em>· Well done</em></div>' + bi('Vous avez terminé les 7 épreuves ! Relisez vos indices en attendant la sourcière.', 'You have finished all 7 trials! Read your clues again while you wait for the water witch.') + '</div>';
     }
     corps += '<div class="carte bloc" style="display:flex;justify-content:space-between;align-items:center"><div class="lab">Vos gouttes <em>· Your drops</em></div><div class="total" style="font-size:30px">' + goutte(true) + totalEq(t) + '</div></div>';
-    corps += '<div class="duo">' + bouton('indices', 'Indices (' + Object.keys(t.res).length + ')', 'Clues', 'sec') + bouton('regles', 'Règles', 'Rules', 'sec') + '</div>';
+    corps += '<div class="duo">' + bouton('indices', 'Indices', 'Clues', 'sec') + bouton('regles', 'Règles', 'Rules', 'sec') + '</div>';
     cadre(corps, true);
     actions({ ouvrir: function (bt) { tableOuverte = +bt.dataset.t; forceTable = false; ecran = 'epreuve'; rendu(); } });
     var v = document.getElementById('viseur'); if (v) window.Scanner.ouvrir(allerTable, v);
@@ -324,7 +324,7 @@ function vueEquipe() {
 
   function ecranIndices() {
     var t = equipe(ID), c = '';
-    for (var k = 1; k <= NB; k++) if (t.res[k]) c += carteIndice(k);
+    for (var k = 1; k <= NB; k++) { var pk = ls('p' + ID + '_' + k); if (t.res[k] || (pk && (pk.debut || pk.fini || pk.enCours))) c += carteIndice(k); } // indice visible dès que l'épreuve a été démarrée sur ce téléphone, même si le résultat n'est pas remonté
     cadre('<div class="eyebrow">Enquête · <em>Investigation</em></div><h1>Mes indices</h1><div class="h1en">My clues</div>' +
       (c || '<div class="carte bloc">' + bi('Pas encore d\'indice : terminez une épreuve !', 'No clue yet: finish a trial!') + '</div>') + bouton('hub', 'Retour', 'Back', 'sec'), true);
     actions({});
