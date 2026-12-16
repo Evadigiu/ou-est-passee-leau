@@ -300,7 +300,11 @@ h1{font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-s
 
 /* écran d'accueil : carte centrée, QR centré */
 .e-accueil>.carte{text-align:center;max-height:100%;display:flex;flex-direction:column;justify-content:center}
-.e-accueil>.carte .e-qr{justify-content:center;text-align:left;margin-top:2em}
+.e-accueil>.carte .e-qr{flex-direction:column;justify-content:center;text-align:center;margin-top:1.4em;gap:.9em}
+.e-accueil>.carte .e-qr .qr{width:13em;height:13em}
+.e-accueil>.carte .e-qr p{font-size:1.25em;line-height:1.35}
+.e-accueil>.carte .e-qr p br{display:none}
+.e-accueil>.carte .e-qr p .en{display:block;margin-top:.3em}
 .indice-img{display:block;width:100%;max-width:520px;margin:.8em auto 0;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 .e-fin{position:absolute;inset:3em 6em;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .e-fin .f-logo{width:min(34em,70%);margin-bottom:2.2em}
@@ -323,6 +327,6 @@ h1{font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-s
 <script src="bibli.js?v=12140951"></script>
 <script src="pictos.js?v=2"></script>
 <script src="scanner.js?v=12151905"></script>
-<script src="app.js?v=12161355"></script>
+<script src="app.js?v=12161412"></script>
 </body>
 </html>

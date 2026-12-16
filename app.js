@@ -677,7 +677,7 @@ function vueEcran() {
     var g = S.g, ph = g.phase, h = '<div class="ecran">' + (ph === 'fin' ? '' : '<div class="haut"><img class="logo-client" src="waterair-logo.png" alt="Waterair"><img src="' + IMG.logo + '"></div>');
     if (ph === 'accueil') {
       h += '<div class="e-accueil"><div class="zone-lac" data-m="baisse">' + lacSvg('lac-baisse') + '</div><div class="carte" style="padding:2.4em 2.6em"><img class="e-logo" src="waterair-logo.png" alt="Waterair"><div class="e-titre">' + esc(C.evenement.titreFr) + '</div><div class="e-titre-en">' + esc(C.evenement.titreEn) + '</div>' +
-        '<div class="e-qr"><div class="qr">' + qrSvg(URL_APP) + '</div><p><span class="fr">Un téléphone par équipe :<br>scannez pour entrer dans l\'enquête</span><br><br><span class="en">One phone per team:<br>scan to join the investigation</span></p></div>' +
+        '<div class="e-qr"><div class="qr">' + qrSvg(URL_APP) + '</div><p><span class="fr">Un téléphone par équipe :<br> scannez pour entrer dans l\'enquête</span><br><br><span class="en">One phone per team:<br> scan to join the investigation</span></p></div>' +
         (/PROVISOIRE/.test(C.evenement.wifiReseau + C.evenement.wifiCode) ? '' : '<div class="carte e-wifi">Wifi : <b>' + esc(C.evenement.wifiReseau) + '</b> · Code : <b>' + esc(C.evenement.wifiCode) + '</b></div>') + '</div></div>';
     } else if (ph === 'equipes') {
       h += '<div style="position:absolute;top:5em;left:3em"><div class="e-titre-en"><span class="fr">Formez vos équipes</span> · Form your teams</div></div><div class="e-equipes">';
