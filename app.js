@@ -712,6 +712,16 @@ function vueEcran() {
         '<div class="gros" style="margin-top:.3em">' + nr + '<span style="font-size:.35em;color:var(--doux)">/' + NB + '</span></div><div class="e-titre-en" style="margin:0"><span class="fr">réponses reçues</span> · answers in</div></div>';
     } else if (ph === 'fin') {
       h += ecranDon();
+    } else if (ph === 'indices') {
+      var ci = '';
+      for (var k = 1; k <= NB; k++) {
+        var ii = E[k].indice;
+        var txtFr = ii.forme === 'journal' ? '<b>' + esc(ii.uneFr) + '.</b> ' + esc(ii.fr) : esc(ii.fr);
+        var txtEn = ii.forme === 'journal' ? esc(ii.uneEn) + '. ' + esc(ii.en) : esc(ii.en);
+        ci += '<div class="carte ix' + (ii.image ? ' ix-img' : '') + '"><div class="ix-n">' + k + '</div><div class="ix-t">' + esc(ii.titreFr) + ' <span>· ' + esc(ii.titreEn) + '</span></div>' +
+          (ii.image ? '<img src="' + esc(ii.image) + '" alt="">' : '') + '<p class="fr">' + txtFr + '</p><p class="en">' + txtEn + '</p></div>';
+      }
+      h += '<div class="e-indices"><div class="ix-titre"><span class="fr">Tous les indices</span> · All the clues</div><div class="ix-grille">' + ci + '</div></div>';
     } else if (ph === 'podium') {
       h += '<div class="e-podium"><div><div class="e-titre">Classement</div><div class="e-titre-en">Final ranking</div><div class="zone-lac" data-m="pod">' + lacSvg('lac-ferme') + '</div></div><div class="e-classement">' + classement(true) + '</div></div>';
     }
@@ -787,7 +797,7 @@ function vueStaff() {
   }
   function ongletRegie() {
     var g = S.g, r = g.round;
-    var phases = [['accueil', 'Accueil'], ['equipes', 'Équipes'], ['sourciere:brief', 'Sourcière 14h20'], ['jeu', 'Jeu'], ['sourciere:rumeur', 'Rumeur 15h50'], ['reponses', 'Réponses finales'], ['denouement:denouement', 'Dénouement'], ['podium', 'Podium'], ['fin', 'Écran de fin']];
+    var phases = [['accueil', 'Accueil'], ['equipes', 'Équipes'], ['sourciere:brief', 'Sourcière 14h20'], ['jeu', 'Jeu'], ['sourciere:rumeur', 'Rumeur 15h50'], ['reponses', 'Réponses finales'], ['denouement:denouement', 'Dénouement'], ['indices', 'Tous les indices'], ['podium', 'Podium'], ['fin', 'Écran de fin']];
     var b = '<div class="carte bloc"><div class="lab">Écran géant</div><div class="rang">' + phases.map(function (p) { var k = p[0].split(':'); var on = g.phase === k[0] && (!k[1] || g.script === k[1]); return '<button class="mini ' + (on ? 'on' : '') + '" data-ph="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div></div>';
     b += '<div class="carte bloc"><div class="lab">Manches · 15 min</div><div class="gros-temps" data-temps>' + mmss(restant()) + '</div><p class="bareme">Manche en cours : ' + (r || 'aucune') + (g.pausedLeft != null ? ' · en pause' : '') + '</p>' +
       '<div class="rang">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<button class="mini ' + (n === r ? 'on' : '') + '" data-m="' + n + '">Lancer ' + n + '</button>'; }).join('') + '</div>' +
